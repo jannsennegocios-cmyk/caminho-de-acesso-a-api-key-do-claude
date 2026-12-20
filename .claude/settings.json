@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Bash(.venv/bin/python scripts/*)",
+      "Bash(ffprobe *)",
+      "Bash(ls *)",
+      "Bash(mkdir -p producao/*)",
+      "Bash(cp * producao/*)"
+    ],
+    "ask": [
+      "Bash(.venv/bin/python scripts/youtube_upload.py *)",
+      "Bash(.venv/bin/python scripts/animar.py *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./config/client_secret.json)",
+      "Read(./config/token.json)"
+    ]
+  }
+}

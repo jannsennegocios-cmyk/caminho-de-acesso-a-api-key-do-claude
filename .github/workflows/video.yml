@@ -1,0 +1,45 @@
+name: Produzir vídeo
+on:
+  workflow_dispatch:
+    inputs:
+      tema: {description: "Tema do vídeo", required: true}
+      estilo: {description: "Estilo (pasta estilos/)", default: "realista"}
+      formato: {description: "16:9 ou 9:16", default: "16:9"}
+      motor: {description: "ffmpeg ou remotion", default: "ffmpeg"}
+jobs:
+  produzir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Instalar
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+          (cd remotion && npm ci || npm install)
+          .venv/bin/python scripts/baixar_fontes.py
+      - name: Produzir
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts' }}
+          GEMINI_TTS_VOICE: Kore
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
+          GEMINI_VEO_MODEL: ${{ vars.GEMINI_VEO_MODEL || 'veo-3.0-generate-001' }}
+          WHISPER_MODEL: small
+        run: ./pipeline.sh "${{ inputs.tema }}" "${{ inputs.estilo }}" "${{ inputs.formato }}" "${{ inputs.motor }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: |
+            producao/*/video_final.mp4
+            producao/*/thumb.jpg
+            producao/*/legendas.srt
+            producao/*/revisao.md
+            producao/*/roteiro.json

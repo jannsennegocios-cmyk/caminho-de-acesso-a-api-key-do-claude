@@ -1,0 +1,389 @@
+{
+  "name": "Central de vídeos 2 - Aprovação e publicação",
+  "nodes": [
+    {
+      "id": "b4ffdae2-2a40-4dcb-891e-bd7f9f48abdf",
+      "name": "Resposta de revisão",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"REVISAR:\" is:unread"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "89d6ce9e-9d00-48bc-88c5-976430efce17",
+      "name": "É uma resposta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "48867001-2903-424c-bbb6-5ec34b379be7",
+              "leftValue": "={{ /^(re|res)\\s*:/i.test($json.subject) && /Pasta: producao\\//.test($json.text || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6086b8b5-0dbf-4937-9bc0-296d9fef4131",
+      "name": "Ler resposta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c60cc87d-09c8-4014-b0aa-e61a977826a3",
+              "name": "central",
+              "value": "/home/SEU_USUARIO/central-videos",
+              "type": "string"
+            },
+            {
+              "id": "450ad47d-e338-43b1-b1d5-c675d06416b6",
+              "name": "email",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "9263f129-1dbe-421b-9caf-3aa641cb4de5",
+              "name": "messageId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "02a0ef11-37bb-4c91-be8f-2ccc5221a1ab",
+              "name": "tema",
+              "value": "={{ $json.subject.replace(/^.*?REVISAR:\\s*/i, '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "529183b3-6abc-403d-957c-cb70a2e54bb5",
+              "name": "pasta",
+              "value": "={{ ($json.text.match(/Pasta: (producao\\/[^\\s>]+)/) || [])[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "1adde179-c9c8-4453-a5a7-f2a27e587e3b",
+              "name": "pedido",
+              "value": "={{ $json.text.split(/\\n\\s*(On |Em |Le |El ).{0,200}(wrote|escreveu)/)[0].replace(/\\n>.*$/gm, '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "754d4418-f93b-451e-a6fa-08a3acc66878",
+              "name": "aprovado",
+              "value": "={{ /^\\s*aprovad[oa]\\b/i.test($json.text) ? 'sim' : 'nao' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "710cf119-0d9e-4544-8b95-fa7ca68574fd",
+      "name": "Aprovado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e38d77ca-0486-4706-a7a4-7ef73891c195",
+              "leftValue": "={{ $json.aprovado }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "777bb4ca-3888-4c18-846a-14f28a8426fc",
+      "name": "Publicar no YouTube",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "command": "=cd {{ $json.central }} && .venv/bin/python scripts/youtube_upload.py '{{ $json.pasta }}' > {{ $json.pasta }}/log_upload.txt 2>&1 && tail -1 {{ $json.pasta }}/log_upload.txt"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d6ae040e-5be9-41d5-baff-3bc1fee0cb23",
+      "name": "Confirmar publicação",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Ler resposta').item.json.messageId }}",
+        "emailType": "text",
+        "message": "={{ $json.stdout ? $json.stdout : 'O upload falhou. Veja ' + $('Ler resposta').item.json.pasta + '/log_upload.txt' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "45e25ebb-7bea-4e66-86c4-2ee7960148eb",
+      "name": "Aplicar ajustes (Claude Code)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "command": "=cd {{ $json.central }} && claude -p 'Aplique estes ajustes ao vídeo da pasta {{ $json.pasta }}, seguindo o passo 13 da skill produzir-video (refaça só as cenas afetadas com --cenas, depois preparar_imagens, alinhar e a mesma montagem usada antes; não publique). Ajustes pedidos: {{ ($json.pedido).replace(/'/g, \"'\\\\''\") }} . No fim, atualize revisao.md com um resumo do que mudou.' --allowedTools 'Read,Write,Edit,Bash(.venv/bin/python scripts/*)' > {{ $json.pasta }}/log_ajuste.txt 2>&1"
+      }
+    },
+    {
+      "id": "f596aa59-989f-458f-8414-1d9c8461b7e6",
+      "name": "Repassar dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        420
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Ler resposta').item.json }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "d930f676-235b-4171-b4a4-d6adec5cb60e",
+      "name": "Ler vídeo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        420
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.central }}/{{ $json.pasta }}/video_final.mp4",
+        "options": {}
+      }
+    },
+    {
+      "id": "3c602b72-063f-4bf6-9ae7-2985ddddca74",
+      "name": "Enviar ao Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        420
+      ],
+      "parameters": {
+        "name": "={{ $json.pasta.split('/').pop() }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "94ae5ba7-04fb-4917-a261-c87a299b1d5d",
+      "name": "Nova revisão",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        420
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Ler resposta').item.json.email }}",
+        "subject": "=REVISAR: {{ $('Ler resposta').item.json.tema }} (ajustado)",
+        "emailType": "text",
+        "message": "=Ajustes aplicados.\n\nPasta: {{ $('Ler resposta').item.json.pasta }}\nVídeo: https://drive.google.com/file/d/{{ $json.id }}/view\n\n------------------------------\nPara publicar: responda com a primeira linha só com a palavra APROVADO.\nPara ajustar de novo: responda descrevendo as mudanças.",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Resposta de revisão": {
+      "main": [
+        [
+          {
+            "node": "É uma resposta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É uma resposta?": {
+      "main": [
+        [
+          {
+            "node": "Ler resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler resposta": {
+      "main": [
+        [
+          {
+            "node": "Aprovado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprovado?": {
+      "main": [
+        [
+          {
+            "node": "Publicar no YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aplicar ajustes (Claude Code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar no YouTube": {
+      "main": [
+        [
+          {
+            "node": "Confirmar publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar ajustes (Claude Code)": {
+      "main": [
+        [
+          {
+            "node": "Repassar dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repassar dados": {
+      "main": [
+        [
+          {
+            "node": "Ler vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler vídeo": {
+      "main": [
+        [
+          {
+            "node": "Enviar ao Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar ao Drive": {
+      "main": [
+        [
+          {
+            "node": "Nova revisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

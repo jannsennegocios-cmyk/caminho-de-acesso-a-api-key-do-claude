@@ -1,0 +1,13 @@
+.env
+config/client_secret.json
+config/token.json
+producao/*
+!producao/.gitkeep
+.venv/
+__pycache__/
+remotion/node_modules/
+remotion/public/*/
+remotion/out/
+pesquisa/
+fontes/*
+!fontes/.gitkeep

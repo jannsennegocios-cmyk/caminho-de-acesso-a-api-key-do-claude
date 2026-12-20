@@ -1,0 +1,26 @@
+{
+  "nome": "animado",
+  "descricao": "Desenho animado moderno, cores fortes, ritmo rápido",
+  "prefixo_imagem": "Bold 2D cartoon illustration, flat vector style, thick outlines, vibrant saturated colors, dynamic composition,",
+  "negativo": "no text, no watermark",
+  "voz": "Puck",
+  "tom_narracao": "Narre com energia, empolgado, ritmo rápido como youtuber",
+  "musica": "eletrônica animada",
+  "movimento_padrao": "pan_dir",
+  "pausa_entre_cenas": 0.2,
+  "legenda": {
+    "fonte": "Bangers",
+    "cor": "#FFFFFF",
+    "destaque": "#00E5FF",
+    "fundo": "rgba(0,0,0,0)",
+    "posicao": "centro",
+    "tamanho": 86,
+    "palavras_por_bloco": 2,
+    "maiusculas": true
+  },
+  "efeitos": {
+    "vinheta": false,
+    "filtro": "none",
+    "barra_progresso": true
+  }
+}

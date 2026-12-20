@@ -1,0 +1,26 @@
+{
+  "nome": "minimalista",
+  "descricao": "Explicativo limpo, ilustrações simples, foco na informação",
+  "prefixo_imagem": "Clean minimalist flat illustration, simple shapes, lots of negative space, soft pastel palette, editorial style,",
+  "negativo": "no text, no watermark, no clutter",
+  "voz": "Kore",
+  "tom_narracao": "Narre de forma clara e didática, ritmo médio, tom amigável",
+  "musica": "lo-fi suave",
+  "movimento_padrao": "pan_esq",
+  "pausa_entre_cenas": 0.3,
+  "legenda": {
+    "fonte": "Inter",
+    "cor": "#111111",
+    "destaque": "#2563EB",
+    "fundo": "rgba(255,255,255,0.85)",
+    "posicao": "baixo",
+    "tamanho": 58,
+    "palavras_por_bloco": 5,
+    "maiusculas": false
+  },
+  "efeitos": {
+    "vinheta": false,
+    "filtro": "none",
+    "barra_progresso": true
+  }
+}

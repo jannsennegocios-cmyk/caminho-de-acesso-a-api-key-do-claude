@@ -1,0 +1,345 @@
+{
+  "name": "Central de vídeos 1 - Pedido e produção",
+  "nodes": [
+    {
+      "id": "f2822c60-7233-4140-90b5-0890eaef0dc6",
+      "name": "Pedido por e-mail",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"VIDEO:\" is:unread"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "43c1f26b-de28-40ea-98b9-3304f32fa58e",
+      "name": "Dados do pedido",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1cfc5f9b-0191-4fe9-b6e6-3e5322775a05",
+              "name": "central",
+              "value": "/home/SEU_USUARIO/central-videos",
+              "type": "string"
+            },
+            {
+              "id": "c9c86be0-fd48-46c3-83f6-e26d135c5c0b",
+              "name": "tema",
+              "value": "={{ $json.subject.replace(/^.*?VIDEO:\\s*/i, '').split('|')[0].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8545f283-adcc-4310-9f7a-f552be7dbac4",
+              "name": "estilo",
+              "value": "={{ ($json.subject.split('|')[1] || 'realista').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "0fe98ac6-00b6-4889-856e-06f785bdd60a",
+              "name": "formato",
+              "value": "={{ ($json.subject.split('|')[2] || '16:9').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "2f800198-b4cd-4050-9dde-a640b0805082",
+              "name": "motor",
+              "value": "={{ ($json.subject.split('|')[3] || 'ffmpeg').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "48e75e74-870f-4fef-9a46-298c312b46bc",
+              "name": "email",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f6a813b5-05a5-4903-bb43-a69b61036e3a",
+      "name": "Produzir vídeo",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "command": "=cd {{ $json.central }} && ./pipeline.sh '{{ ($json.tema).replace(/'/g, \"'\\\\''\") }}' '{{ $json.estilo }}' '{{ $json.formato }}' '{{ $json.motor }}' > producao/ultimo.log 2>&1 && tail -1 producao/ultimo.log"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3f2c7935-a2d7-4889-9985-99b842ede8d7",
+      "name": "Dados do vídeo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55502bd8-95b1-435e-a222-e751b7f445f6",
+              "name": "central",
+              "value": "={{ $('Dados do pedido').item.json.central }}",
+              "type": "string"
+            },
+            {
+              "id": "0c3be1c8-ab74-4073-82df-2156adf8e093",
+              "name": "tema",
+              "value": "={{ $('Dados do pedido').item.json.tema }}",
+              "type": "string"
+            },
+            {
+              "id": "3edebea0-847e-45f7-a082-b973a507f557",
+              "name": "email",
+              "value": "={{ $('Dados do pedido').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "4876cd63-2c52-436d-8a3d-1e287fb4a34c",
+              "name": "pasta",
+              "value": "={{ $json.stdout.trim().split('\\n').pop() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0513d43b-7bcc-43ab-8170-43714ce52a0e",
+      "name": "Título e revisão",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "command": "=cd {{ $json.central }} && python3 -c \"import json;print('Título: '+json.load(open('{{ $json.pasta }}/roteiro.json',encoding='utf-8'))['titulo'])\" && echo && cat {{ $json.pasta }}/revisao.md 2>/dev/null || true"
+      }
+    },
+    {
+      "id": "5b9210e8-435a-4eb6-b49f-df49e7da8f12",
+      "name": "Repassar dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Dados do vídeo').item.json }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f0de7864-29a5-4f38-8507-a086daf779be",
+      "name": "Ler vídeo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.central }}/{{ $json.pasta }}/video_final.mp4",
+        "options": {}
+      }
+    },
+    {
+      "id": "6db0cfb6-acec-476d-b56e-35995a85aa66",
+      "name": "Enviar ao Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "name": "={{ $json.pasta.split('/').pop() }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9bcfcd92-5ab7-4b37-a54e-5d543b6c1c44",
+      "name": "E-mail de revisão",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Dados do vídeo').item.json.email }}",
+        "subject": "=REVISAR: {{ $('Dados do vídeo').item.json.tema }}",
+        "emailType": "text",
+        "message": "=Vídeo pronto para revisão.\n\nPasta: {{ $('Dados do vídeo').item.json.pasta }}\nVídeo: https://drive.google.com/file/d/{{ $json.id }}/view\n\n{{ $('Título e revisão').item.json.stdout }}\n\n------------------------------\nPara publicar: responda este e-mail com a primeira linha só com a palavra que libera a publicação (APROVADO).\nPara ajustar: responda descrevendo as mudanças.",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "0a721f4b-88d5-483b-b75f-dbafda9bda32",
+      "name": "Avisar falha",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        520
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Dados do pedido').item.json.email }}",
+        "subject": "=FALHOU: {{ $('Dados do pedido').item.json.tema }}",
+        "emailType": "text",
+        "message": "=A produção falhou. Veja o arquivo producao/ultimo.log na central.\n\n{{ $json.error ? JSON.stringify($json.error).slice(0, 1500) : '' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Pedido por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Dados do pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados do pedido": {
+      "main": [
+        [
+          {
+            "node": "Produzir vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produzir vídeo": {
+      "main": [
+        [
+          {
+            "node": "Dados do vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados do vídeo": {
+      "main": [
+        [
+          {
+            "node": "Título e revisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Título e revisão": {
+      "main": [
+        [
+          {
+            "node": "Repassar dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repassar dados": {
+      "main": [
+        [
+          {
+            "node": "Ler vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler vídeo": {
+      "main": [
+        [
+          {
+            "node": "Enviar ao Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar ao Drive": {
+      "main": [
+        [
+          {
+            "node": "E-mail de revisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

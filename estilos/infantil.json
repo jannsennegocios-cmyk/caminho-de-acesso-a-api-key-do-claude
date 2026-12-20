@@ -1,0 +1,26 @@
+{
+  "nome": "infantil",
+  "descricao": "Infantil colorido, personagens fofos, linguagem simples",
+  "prefixo_imagem": "Cute colorful 3D cartoon illustration for children, soft rounded shapes, bright cheerful colors, Pixar-like lighting,",
+  "negativo": "no text, no scary elements, no violence, no weapons",
+  "voz": "Leda",
+  "tom_narracao": "Narre para crianças pequenas, voz alegre e carinhosa, bem devagar e claro",
+  "musica": "alegre e leve, ukulele ou xilofone",
+  "movimento_padrao": "zoom_in",
+  "pausa_entre_cenas": 0.5,
+  "legenda": {
+    "fonte": "Baloo 2",
+    "cor": "#FFFFFF",
+    "destaque": "#FF4FA3",
+    "fundo": "rgba(60,20,120,0.55)",
+    "posicao": "baixo",
+    "tamanho": 72,
+    "palavras_por_bloco": 3,
+    "maiusculas": false
+  },
+  "efeitos": {
+    "vinheta": false,
+    "filtro": "saturate(1.15)",
+    "barra_progresso": true
+  }
+}

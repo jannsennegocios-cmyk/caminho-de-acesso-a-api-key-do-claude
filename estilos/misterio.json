@@ -1,0 +1,26 @@
+{
+  "nome": "misterio",
+  "descricao": "Mistério e curiosidades sombrias, clima de suspense",
+  "prefixo_imagem": "Dark moody cinematic illustration, mysterious atmosphere, fog, dramatic rim light, desaturated teal and orange,",
+  "negativo": "no text, no gore, no watermark",
+  "voz": "Fenrir",
+  "tom_narracao": "Narre em tom de suspense, voz baixa e intrigante, pausas longas antes das revelações",
+  "musica": "drone de suspense",
+  "movimento_padrao": "zoom_in",
+  "pausa_entre_cenas": 0.5,
+  "legenda": {
+    "fonte": "Oswald",
+    "cor": "#EDEDED",
+    "destaque": "#FF3B3B",
+    "fundo": "rgba(0,0,0,0.5)",
+    "posicao": "baixo",
+    "tamanho": 64,
+    "palavras_por_bloco": 4,
+    "maiusculas": true
+  },
+  "efeitos": {
+    "vinheta": true,
+    "filtro": "contrast(1.12) saturate(0.85)",
+    "barra_progresso": false
+  }
+}

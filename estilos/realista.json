@@ -1,0 +1,26 @@
+{
+  "nome": "realista",
+  "descricao": "Documentário realista, fotos e vídeos com aparência real",
+  "prefixo_imagem": "Photorealistic cinematic photograph, natural light, shallow depth of field, 35mm film look,",
+  "negativo": "no text, no watermark, no logos, no distorted hands, no real identifiable people",
+  "voz": "Charon",
+  "tom_narracao": "Narre como um documentarista sério e envolvente, ritmo médio, pausas dramáticas",
+  "musica": "ambiente cinematográfica discreta",
+  "movimento_padrao": "zoom_in",
+  "pausa_entre_cenas": 0.35,
+  "legenda": {
+    "fonte": "Montserrat",
+    "cor": "#FFFFFF",
+    "destaque": "#FFD400",
+    "fundo": "rgba(0,0,0,0.45)",
+    "posicao": "baixo",
+    "tamanho": 62,
+    "palavras_por_bloco": 5,
+    "maiusculas": false
+  },
+  "efeitos": {
+    "vinheta": true,
+    "filtro": "contrast(1.05) saturate(1.05)",
+    "barra_progresso": false
+  }
+}
