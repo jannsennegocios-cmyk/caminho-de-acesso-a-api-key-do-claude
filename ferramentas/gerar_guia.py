@@ -61,7 +61,18 @@ def wrap(texto, n):
     return "\n".join(out)
 
 
-def code(t): story.append(Preformatted(wrap(t.strip("\n"), 100), S["code"]))
+def comentario_acima(texto, n):
+    # Comando longo com comentário no fim: o comentário vai para a linha de cima, para o comando copiar inteiro.
+    out = []
+    for linha in texto.split("\n"):
+        i = linha.find("  # ")
+        if len(linha) > n and i > 0:
+            out.append("# " + linha[i:].strip()[2:]); linha = linha[:i].rstrip()
+        out.append(linha)
+    return "\n".join(out)
+
+
+def code(t): story.append(Preformatted(wrap(comentario_acima(t.strip("\n"), 100), 100), S["code"]))
 def bul(items, num=False):
     story.append(ListFlowable([ListItem(Paragraph(i, S["p"]), leftIndent=12) for i in items],
                               bulletType="1" if num else "bullet", bulletFontName="DV", bulletFontSize=9, leftIndent=14))
@@ -81,9 +92,9 @@ story.append(Paragraph("Central de produção de vídeos com Claude Code", S["ti
 story.append(Paragraph("Guia completo, do zero: instalação, contas, chaves, estilos, imagens, narração, sincronia, "
                        "animação, Remotion, dublagem, thumbnail, pesquisa de demanda e publicação no YouTube", S["sub"]))
 story.append(Spacer(1, 0.6 * cm))
-p("Versão 2. Feito para quem vai montar tudo sozinho: cada passo diz <b>o que instalar</b>, <b>onde clicar</b>, "
+p("Versão 2.1. Feito para quem vai montar tudo sozinho: cada passo diz <b>o que instalar</b>, <b>onde clicar</b>, "
   "<b>o que digitar</b> e <b>como saber se deu certo</b>. O projeto pronto (scripts, comandos, estilos e o motor Remotion) "
-  "vem no arquivo " + M("central-videos.zip") + ", e o código completo está no Anexo deste guia.")
+  "fica no GitHub, em " + M("github.com/jannsennegocios-cmyk/caminho-de-acesso-a-api-key-do-claude") + " (o capítulo 5 mostra como baixar), e o código completo está no Anexo deste guia.")
 ok("<b>Já testado:</b> preparação e numeração das imagens (inclusive fotos suas), sincronia palavra por palavra com o Whisper, "
    "montagem rápida com FFmpeg, montagem profissional com Remotion, legendas no estilo, Shorts 9:16, música com "
    "abaixamento automático e thumbnail. <b>Ainda não testado:</b> as chamadas pagas ao Gemini (imagem, voz, Veo), "
@@ -212,10 +223,17 @@ node -v && python3 --version && ffmpeg -version | head -1      # conferir
 """)
 h2("3.3 Linux (Ubuntu/Debian)")
 p("Use os mesmos comandos do Ubuntu no item 3.1 (apt e nvm).")
+h2("Conferir se o básico ficou instalado")
+p("Rode o comando abaixo. Cada programa deve mostrar um número de versão. O Node precisa ser 18 ou mais novo (o recomendado é 20) "
+  "e o Python, 3.10 ou mais novo. Se algum disser \"command not found\", repita a instalação daquele programa.")
+code("""
+python3 --version && node -v && npm -v && git --version && ffmpeg -version | head -1
+""")
 h2("3.4 Claude Code")
 code("""
-npm install -g @anthropic-ai/claude-code      # ou o instalador oficial: curl -fsSL https://claude.ai/install.sh | bash
-claude                                        # na primeira vez, escolha entrar com a sua conta Claude
+npm install -g @anthropic-ai/claude-code
+# (ou o instalador oficial: curl -fsSL https://claude.ai/install.sh | bash)
+claude          # na primeira vez, escolha entrar com a sua conta Claude
 """)
 p("Dentro do Claude Code: " + M("/help") + " lista os comandos, " + M("/mcp") + " mostra os conectores (como o vidIQ) "
   "e " + M("/exit") + " sai. Para colar texto, use o atalho normal do seu terminal.")
@@ -267,47 +285,77 @@ p("Conectores ativados em claude.ai (Configurações → Conectores) ficam dispo
   "mesma conta. Dentro do Claude Code, " + M("/mcp") + " deve listar o vidIQ. Se não aparecer, siga as instruções do "
   "vidIQ para conectar o servidor MCP dele ao Claude Code (" + M("claude mcp add ...") + ").")
 h2("4.8 GitHub (opcional)")
+p("Para só baixar e atualizar a central, você não precisa de conta: o " + M("git clone") + " do capítulo 5 basta. A conta serve "
+  "para guardar as <b>suas</b> mudanças (o seu " + M("CLAUDE.md") + ", estilos novos) e para a automação pelo GitHub Actions. "
+  "Nesse caso, crie um repositório <b>privado</b> seu e envie a central para ele:")
 code("""
 gh auth login                 # escolha GitHub.com, HTTPS, login pelo navegador
-cd ~/central-videos && git init && git add . && git commit -m "Central de vídeos"
-gh repo create central-videos --private --source=. --push
+cd ~/central-videos
+gh repo create minha-central-videos --private --source=. --remote=meu --push
 """)
+p("O " + M(".env") + ", a pasta " + M("config/") + " e os vídeos em " + M("producao/") + " nunca vão para o GitHub: o "
+  + M(".gitignore") + " já bloqueia.")
 h2("4.9 ElevenLabs (opcional, pago)")
 p("elevenlabs.io → Profile → API Keys → cole em " + M("ELEVENLABS_API_KEY") + ". Use para vozes premium ou dublagem "
   "com a sua voz clonada (capítulo 14).")
 
 # ============================ 5 ============================
 h1("5. Instalar a central e personalizar o seu canal")
-h2("5.1 Copiar e instalar")
-p("Baixe o " + M("central-videos.zip") + ". No Windows, copie para o Ubuntu pelo Explorador (" + M("\\\\wsl$\\Ubuntu\\home\\SEU_USUARIO") + ").")
+h2("5.1 Baixar a central")
+p("O projeto fica no GitHub. O jeito recomendado é baixar com o " + M("git") + ", porque depois você atualiza com um comando só "
+  "(item 5.7). Abra o terminal (no Windows, o Ubuntu) e rode:")
 code("""
 cd ~
-unzip central-videos.zip
+git clone \\
+  https://github.com/jannsennegocios-cmyk/caminho-de-acesso-a-api-key-do-claude.git \\
+  central-videos
 cd central-videos
+""")
+p("Sem o git: na página do projeto no GitHub, clique em <b>Code → Download ZIP</b>, copie o arquivo para a sua pasta pessoal "
+  "(no Windows, pelo Explorador em " + M("\\\\wsl$\\Ubuntu\\home\\SEU_USUARIO") + "), rode " + M("unzip") + " no arquivo e renomeie a "
+  "pasta para " + M("central-videos") + ". Assim você perde a atualização fácil do item 5.7.")
+note("O repositório é público: qualquer pessoa vê o código, mas nenhuma chave. As suas chaves ficam só no " + M(".env") +
+     " do seu computador, que o " + M(".gitignore") + " impede de ir para o GitHub.")
+h2("5.2 Rodar o instalador")
+code("""
 ./instalar.sh
 """)
 p("O " + M("instalar.sh") + " confere os programas, instala o Claude Code (se faltar), cria o ambiente Python " + M(".venv")
-  + ", instala o Whisper, o Remotion e baixa as fontes. No fim ele cria o " + M(".env") + ". Leva de 3 a 10 minutos.")
-h2("5.2 Preencher o .env")
+  + ", instala o Whisper, o Remotion e baixa as fontes. No fim ele cria o " + M(".env") + ". Leva de 3 a 10 minutos. "
+  "Se aparecer " + M("Permission denied") + ", rode " + M("chmod +x instalar.sh pipeline.sh") + " e tente de novo.")
+h2("5.3 Preencher o .env")
 code("""
 code .env        # abre no VS Code (ou: nano .env, salve com Ctrl+O, Enter, Ctrl+X)
 """)
 p("Preencha as chaves do capítulo 4. Os nomes de modelo do Gemini já vêm preenchidos; se algum der erro 404, confira o nome atual "
   "em ai.google.dev/gemini-api/docs/models e troque só ali.")
-h2("5.3 CLAUDE.md: a identidade do canal")
+h2("5.4 CLAUDE.md: a identidade do canal")
 p("Abra o " + M("CLAUDE.md") + " e preencha nome, nicho, público, estilo e formato padrão, motor de montagem, frequência e tom. "
   "O Claude lê esse arquivo toda vez. A seção <b>Aprendizados</b> cresce com o tempo: quando você corrigir algo "
   "(\"nunca use a palavra X\", \"ganchos mais curtos\"), peça \"anote isso nos aprendizados do CLAUDE.md\".")
-h2("5.4 Músicas")
+h2("5.5 Músicas")
 p("YouTube Studio → <b>Biblioteca de áudio</b> → filtre por clima → baixe as faixas para " + M("musicas/") + ". "
   "Dê nomes que digam o clima, por exemplo " + M("biblico-coral-01.mp3") + ", " + M("infantil-alegre-02.mp3") +
   ". O Claude escolhe a trilha pelo nome e o volume baixa sozinho quando a voz fala.")
-h2("5.5 Conferir a instalação")
+h2("5.6 Conferir a instalação")
 code("""
 .venv/bin/python -c "import faster_whisper, PIL; print('python ok')"
 ls fontes                      # deve listar Anton, Cinzel, Montserrat...
 claude                         # abre a central; digite /  e veja os comandos produzir-video, ideias-video...
 """)
+h2("5.7 Atualizar a central depois")
+p("Quando houver versão nova no GitHub, rode dentro da pasta da central:")
+code("""
+cd ~/central-videos
+git pull
+./instalar.sh                  # instala o que for novo; não apaga o seu .env
+""")
+p("Se o " + M("git pull") + " reclamar que você alterou arquivos (por exemplo, o " + M("CLAUDE.md") + "), guarde as suas mudanças, "
+  "atualize e devolva:")
+code("""
+git stash && git pull && git stash pop
+""")
+p("O " + M(".env") + ", o " + M("config/") + " e os seus vídeos em " + M("producao/") + " não são afetados pela atualização.")
 
 # ============================ 6 ============================
 h1("6. Primeiro vídeo de teste, passo a passo")
@@ -602,7 +650,7 @@ tbl([["Termo", "Significado"],
 
 # ============================ ANEXO ============================
 h1("Anexo: código completo do projeto")
-p("O mesmo conteúdo do " + M("central-videos.zip") + ". Linhas longas continuam na linha seguinte, marcadas com ↪.")
+p("O mesmo conteúdo do repositório no GitHub. Linhas longas continuam na linha seguinte, marcadas com ↪.")
 arquivos = (["CLAUDE.md", ".env.example", ".claude/settings.json", "pipeline.sh", "instalar.sh", "requirements.txt"]
             + [f".claude/skills/{s}/SKILL.md" for s in ("produzir-video", "roteiro", "ideias-video", "usar-minhas-imagens",
                                                          "dublar-video", "novo-estilo")]
@@ -619,11 +667,11 @@ for a in arquivos:
 
 def rodape(c, d):
     c.saveState(); c.setFont("DV", 8); c.setFillColor(colors.HexColor("#9CA3AF"))
-    c.drawString(2 * cm, 1.2 * cm, "Central de produção de vídeos com Claude Code · v2")
+    c.drawString(2 * cm, 1.2 * cm, "Central de produção de vídeos com Claude Code · v2.1")
     c.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"página {d.page}"); c.restoreState()
 
 
 SimpleDocTemplate(str(RAIZ / "guia-central-videos-claude.pdf"), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
-                  topMargin=1.8 * cm, bottomMargin=2 * cm, title="Central de produção de vídeos com Claude Code (v2)",
+                  topMargin=1.8 * cm, bottomMargin=2 * cm, title="Central de produção de vídeos com Claude Code (v2.1)",
                   author="Claude").build(story, onFirstPage=lambda c, d: None, onLaterPages=rodape)
 print("ok")
