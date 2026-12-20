@@ -12,6 +12,7 @@ echo ">> Pasta: $PASTA"
 
 claude -p "Use a skill roteiro. Tema: $TEMA. Estilo: $ESTILO. Formato: $FORMATO.
 Pasta: $PASTA. Pesquise o tema na web, salve as fontes em $PASTA/fontes.md e escreva $PASTA/roteiro.json.
+Respeite a duração do formato: em 9:16 (Short), no máximo 110 palavras de narração no total (cerca de 45 s).
 Não marque nenhuma cena com animar: true." \
   --allowedTools "Read,Write,Edit,WebSearch,WebFetch" > "$PASTA/log_roteiro.txt"
 
@@ -27,6 +28,7 @@ $PY scripts/thumbnail.py "$PASTA"
 
 claude -p "Revise o vídeo da pasta $PASTA: confira $PASTA/roteiro.json contra $PASTA/fontes.md e escreva
 $PASTA/revisao.md com erros de fato, trechos fracos, 3 títulos alternativos, descrição com capítulos usando
-os tempos de $PASTA/timeline.json, tags e um comentário fixado." \
-  --allowedTools "Read,Write" > /dev/null
+os tempos de $PASTA/timeline.json, tags e um comentário fixado. Depois grave essa descrição final (com os
+capítulos) no campo descricao de $PASTA/roteiro.json, sem mudar mais nada nele." \
+  --allowedTools "Read,Write,Edit" > /dev/null
 echo "$PASTA"   # última linha = pasta do vídeo (usada pelo n8n)

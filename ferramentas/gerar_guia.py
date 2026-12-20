@@ -343,6 +343,8 @@ code("""
 ls fontes                      # deve listar Anton, Cinzel, Montserrat...
 claude                         # abre a central; digite /  e veja os comandos produzir-video, ideias-video...
 """)
+note("Na primeira vez que abrir o " + M("claude") + " nesta pasta, ele pergunta se você confia nela: responda que sim. "
+     "Sem isso, o modo automático (" + M("./pipeline.sh") + ") ignora as permissões do projeto.")
 h2("5.7 Atualizar a central depois")
 p("Quando houver versão nova no GitHub, rode dentro da pasta da central:")
 code("""

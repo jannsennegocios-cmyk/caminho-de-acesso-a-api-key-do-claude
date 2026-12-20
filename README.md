@@ -119,7 +119,8 @@ Na primeira publicação, o navegador pede permissão. Se aparecer o aviso de ap
 ```bash
 claude
 ```
-Na primeira vez, entre com a sua conta Claude. Depois, faça um Short curto e barato para testar tudo:
+Na primeira vez, entre com a sua conta Claude e, quando ele perguntar se você confia nesta pasta, responda que sim.
+Sem isso, o modo automático (`./pipeline.sh`) ignora as permissões do projeto. Depois, faça um Short curto e barato para testar tudo:
 ```
 /produzir-video A criação do mundo em 30 segundos biblico short
 ```

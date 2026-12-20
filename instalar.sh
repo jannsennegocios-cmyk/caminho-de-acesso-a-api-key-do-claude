@@ -30,4 +30,5 @@ echo
 echo "Pronto! Próximos passos:"
 echo " 1) Preencha o .env e o CLAUDE.md"
 echo " 2) Coloque config/client_secret.json (YouTube)"
-echo " 3) Rode: claude   (faça login) e digite /ideias-video ou /produzir-video"
+echo " 3) Rode: claude   (faça login e aceite a pergunta \"confiar nesta pasta\")"
+echo "    e digite /ideias-video ou /produzir-video"

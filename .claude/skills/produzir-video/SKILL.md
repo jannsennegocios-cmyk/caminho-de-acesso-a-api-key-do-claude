@@ -34,7 +34,8 @@ Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da 
 10. **Thumbnail:** `.venv/bin/python scripts/thumbnail.py <pasta>`; mostre a imagem com Read.
 11. **Revisão e SEO:** confira o roteiro contra `fontes.md` e escreva `<pasta>/revisao.md`: erros de fato, trechos
     fracos, 3 títulos alternativos, descrição com capítulos (use os tempos de `timeline.json`), tags e um texto
-    para comentário fixado.
+    para comentário fixado. Grave essa descrição final (com os capítulos) no campo `descricao` do `roteiro.json`,
+    que é o texto que o `youtube_upload.py` envia. Se a descrição trouxer algo que o vídeo não cumpre, corrija.
 12. **Entrega:** liste `video_final.mp4`, `thumb.jpg`, `legendas.srt`, `revisao.md`, `imagens/indice.csv` e pergunte:
     publicar (privado ou agendado) ou ajustar?
 13. **Ajustes:** altere o roteiro e refaça só o necessário (`--cenas N` nos scripts de imagem e narração), depois
