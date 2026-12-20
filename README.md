@@ -3,11 +3,142 @@
 A central é o **Claude Code**: você abre o terminal nesta pasta, digita `claude` e pede.
 O guia completo, com instalação do zero, chaves e passo a passo, está em `guia-central-videos-claude.pdf`.
 
-## Começo rápido
+## Instalação passo a passo
+
+Leva de 30 a 60 minutos na primeira vez. O guia em PDF tem os mesmos passos com mais detalhes (capítulos 3 a 6).
+
+### Passo 1: instalar os programas básicos
+
+Escolha o seu sistema.
+
+<details open>
+<summary><b>Windows 10 ou 11 (com WSL)</b></summary>
+
+1. Clique com o botão direito no menu Iniciar, abra **Terminal (Admin)** ou **PowerShell (Admin)** e rode:
+   ```powershell
+   wsl --install
+   ```
+2. Reinicie o computador. O **Ubuntu** abre sozinho: crie um usuário e uma senha. A senha não aparece enquanto
+   você digita; isso é normal.
+3. No Ubuntu, instale as ferramentas:
+   ```bash
+   sudo apt update && sudo apt install -y python3 python3-venv python3-pip ffmpeg git unzip curl
+   ```
+4. Instale o Node.js 20:
+   ```bash
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+   source ~/.bashrc
+   nvm install 20
+   ```
+5. Instale o [VS Code](https://code.visualstudio.com) no Windows e, dentro dele, a extensão **WSL**.
+   No Ubuntu, `code .` abre a pasta atual no VS Code.
+
+Guarde o projeto dentro do Ubuntu (por exemplo, `~/central-videos`), não em `/mnt/c/...`: no disco do Windows tudo
+fica bem mais lento. No Explorador do Windows, os arquivos do Ubuntu ficam em `\\wsl$\Ubuntu\home\SEU_USUARIO`.
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
 ```bash
-./instalar.sh          # instala dependências, Remotion e fontes (Linux, macOS ou Windows com WSL)
-nano .env              # preencha as chaves (ou abra no VS Code)
-claude                 # abre a central
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install python ffmpeg node git
+```
+</details>
+
+<details>
+<summary><b>Linux (Ubuntu ou Debian)</b></summary>
+
+Use os comandos dos itens 3 e 4 do Windows (`apt` e `nvm`).
+</details>
+
+Confira se tudo instalou:
+```bash
+node -v && python3 --version && ffmpeg -version | head -1 && git --version
+```
+O Node precisa ser 20 ou mais novo, e o Python, 3.10 ou mais novo.
+
+### Passo 2: baixar a central
+
+```bash
+cd ~
+git clone https://github.com/jannsennegocios-cmyk/caminho-de-acesso-a-api-key-do-claude.git central-videos
+cd central-videos
+```
+
+### Passo 3: rodar o instalador
+
+```bash
+./instalar.sh
+```
+
+Ele confere os programas, instala o Claude Code (se faltar), cria o ambiente Python `.venv` com o Whisper,
+instala o Remotion, baixa as fontes e cria o arquivo `.env`. Leva de 3 a 10 minutos.
+
+Se o Remotion reclamar de biblioteca faltando no Ubuntu/WSL:
+```bash
+sudo apt install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
+  libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2
+```
+
+### Passo 4: criar as chaves e preencher o `.env`
+
+Abra o arquivo com `code .env` (ou `nano .env`) e preencha:
+
+| Variável | Onde conseguir | Custo |
+|---|---|---|
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey), com faturamento ativo no projeto do Google Cloud | Pago por uso |
+| `YOUTUBE_API_KEY` | Google Cloud → APIs e serviços → ative a **YouTube Data API v3** → Credenciais → Chave de API | Grátis |
+| `PEXELS_API_KEY` | [pexels.com/api](https://www.pexels.com/api/) | Grátis |
+| `ELEVENLABS_API_KEY` | elevenlabs.io → Profile → API Keys (opcional) | Pago |
+
+Os nomes dos modelos do Gemini já vêm preenchidos. Se algum der erro 404, confira o nome atual em
+[ai.google.dev/gemini-api/docs/models](https://ai.google.dev/gemini-api/docs/models) e troque só no `.env`.
+
+> **Nunca** coloque chaves no GitHub, em chats ou em prints. O `.env` já está fora do Git pelo `.gitignore`.
+> Crie um orçamento com alerta no Google Cloud (Faturamento → Orçamentos e alertas) antes de produzir em volume.
+
+### Passo 5: autorizar a publicação no YouTube
+
+1. Google Cloud → APIs e serviços → **Tela de consentimento OAuth** → Externo. Em **Usuários de teste**, adicione o
+   e-mail do canal.
+2. Credenciais → **Criar credenciais → ID do cliente OAuth → App para computador** → baixe o JSON.
+3. Renomeie para `client_secret.json` e coloque na pasta `config/`.
+
+Na primeira publicação, o navegador pede permissão. Se aparecer o aviso de app não verificado, clique em
+**Avançado → Ir para o app**. Os vídeos sobem como **privados**: você publica ou agenda no YouTube Studio.
+
+### Passo 6: personalizar o canal
+
+- Preencha o `CLAUDE.md` com nome, nicho, público, estilo e formato padrão, frequência e tom.
+- Baixe músicas da **Biblioteca de áudio** do YouTube Studio para `musicas/`, com nomes que digam o clima
+  (ex.: `biblico-coral-01.mp3`).
+
+### Passo 7: abrir a central e fazer o primeiro teste
+
+```bash
+claude
+```
+Na primeira vez, entre com a sua conta Claude. Depois, faça um Short curto e barato para testar tudo:
+```
+/produzir-video A criação do mundo em 30 segundos biblico short
+```
+O Claude mostra o roteiro e espera o seu ok antes de gastar com imagens e narração. Se algum passo der erro,
+copie a mensagem e diga: "deu este erro, resolva".
+
+Para conferir os conectores (como o vidIQ), digite `/mcp` dentro do Claude Code.
+
+### Atualizar a central depois
+
+```bash
+cd ~/central-videos
+git pull
+./instalar.sh
+```
+O `.env`, o `config/` e os seus vídeos em `producao/` não são apagados. Se você editou arquivos do projeto
+(como o `CLAUDE.md` ou os estilos) e o `git pull` reclamar, guarde suas mudanças antes e devolva depois:
+```bash
+git stash && git pull && git stash pop
 ```
 
 ## Comandos dentro do Claude Code
