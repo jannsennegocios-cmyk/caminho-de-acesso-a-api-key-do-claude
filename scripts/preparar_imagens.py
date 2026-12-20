@@ -24,9 +24,11 @@ def ordem_natural(p):
 
 # 1) importar imagens próprias
 entrada = pasta / "entrada"
-if entrada.is_dir():
-    minhas = sorted([p for p in entrada.iterdir() if p.suffix.lower() in EXT], key=ordem_natural)
-    alvo = [c for c in rot["cenas"] if c.get("fonte_imagem") == "minha"] or rot["cenas"]
+minhas = sorted([p for p in entrada.iterdir() if p.suffix.lower() in EXT], key=ordem_natural) if entrada.is_dir() else []
+pedidas = [c for c in rot["cenas"] if c.get("fonte_imagem") == "minha"]
+if minhas or pedidas:
+    # Cenas marcadas como "minha" recebem as fotos; sem marcação, as fotos vão para as cenas em ordem.
+    alvo = pedidas or rot["cenas"]
     for c, arq in zip(alvo, minhas):
         for velho in (pasta / "brutas").glob(f"{num(c['n'])}.*"):
             velho.unlink()
