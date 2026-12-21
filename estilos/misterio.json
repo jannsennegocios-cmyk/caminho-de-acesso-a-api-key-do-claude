@@ -5,6 +5,7 @@
   "negativo": "no text, no gore, no watermark",
   "voz": "Fenrir",
   "tom_narracao": "Narre em tom de suspense, voz baixa e intrigante, pausas longas antes das revelações",
+  "ppm": 150,
   "musica": "drone de suspense",
   "movimento_padrao": "zoom_in",
   "pausa_entre_cenas": 0.5,

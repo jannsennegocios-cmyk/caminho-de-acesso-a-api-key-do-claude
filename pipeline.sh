@@ -12,7 +12,7 @@ echo ">> Pasta: $PASTA"
 
 claude -p "Use a skill roteiro. Tema: $TEMA. Estilo: $ESTILO. Formato: $FORMATO.
 Pasta: $PASTA. Pesquise o tema na web, salve as fontes em $PASTA/fontes.md e escreva $PASTA/roteiro.json.
-Respeite a duração do formato: em 9:16 (Short), no máximo 110 palavras de narração no total (cerca de 45 s).
+Respeite a duração do formato: em 9:16 (Short), no máximo 45 s; calcule as palavras pelo campo ppm do estilo.
 Não marque nenhuma cena com animar: true." \
   --allowedTools "Read,Write,Edit,WebSearch,WebFetch" > "$PASTA/log_roteiro.txt"
 

@@ -5,6 +5,7 @@
   "negativo": "no text, no scary elements, no violence, no weapons",
   "voz": "Leda",
   "tom_narracao": "Narre para crianças pequenas, voz alegre e carinhosa, bem devagar e claro",
+  "ppm": 150,
   "musica": "alegre e leve, ukulele ou xilofone",
   "movimento_padrao": "zoom_in",
   "pausa_entre_cenas": 0.5,

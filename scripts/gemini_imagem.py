@@ -8,12 +8,16 @@ pasta = pasta_do_video()
 rot = ler_roteiro(pasta)
 est = ler_estilo(rot.get("estilo"))
 modelo = env("GEMINI_IMAGE_MODEL")
-orient = "vertical 9:16 portrait composition" if rot.get("formato") == "9:16" else "horizontal 16:9 widescreen composition"
+formato = "9:16" if rot.get("formato") == "9:16" else "16:9"
+ORIENT = {"9:16": "vertical 9:16 portrait composition", "16:9": "horizontal 16:9 widescreen composition"}
 
 
-def gerar(prompt, destino):
-    texto = f"{est['prefixo_imagem']} {prompt}. {orient}. {est['negativo']}."
-    resp = gemini_post(f"models/{modelo}:generateContent", {"contents": [{"parts": [{"text": texto}]}]})
+def gerar(prompt, destino, proporcao=formato):
+    # A proporção vai como parâmetro (imageConfig); só no texto, o modelo devolve imagem quadrada.
+    texto = f"{est['prefixo_imagem']} {prompt}. {ORIENT[proporcao]}. {est['negativo']}."
+    resp = gemini_post(f"models/{modelo}:generateContent",
+                       {"contents": [{"parts": [{"text": texto}]}],
+                        "generationConfig": {"imageConfig": {"aspectRatio": proporcao}}})
     for parte in resp["candidates"][0]["content"]["parts"]:
         if "inlineData" in parte:
             destino.write_bytes(base64.b64decode(parte["inlineData"]["data"]))
@@ -35,5 +39,5 @@ if "--so-thumb" not in sys.argv:
 thumb = rot.get("thumbnail", {})
 if thumb.get("prompt") and (not (pasta / "thumb_base.png").exists() or "--so-thumb" in sys.argv):
     gerar(thumb["prompt"] + ", eye-catching YouTube thumbnail, strong focal subject, high contrast, empty area for title text",
-          pasta / "thumb_base.png")
+          pasta / "thumb_base.png", "16:9")   # a thumbnail é sempre 1280x720
     print("base da thumbnail ok")

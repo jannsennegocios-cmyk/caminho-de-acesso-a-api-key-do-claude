@@ -5,6 +5,7 @@
   "negativo": "no text, no watermark, no clutter",
   "voz": "Kore",
   "tom_narracao": "Narre de forma clara e didática, ritmo médio, tom amigável",
+  "ppm": 150,
   "musica": "lo-fi suave",
   "movimento_padrao": "pan_esq",
   "pausa_entre_cenas": 0.3,

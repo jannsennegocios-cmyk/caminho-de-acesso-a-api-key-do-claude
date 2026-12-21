@@ -92,8 +92,12 @@ Abra o arquivo com `code .env` (ou `nano .env`) e preencha:
 | `PEXELS_API_KEY` | [pexels.com/api](https://www.pexels.com/api/) | Grátis |
 | `ELEVENLABS_API_KEY` | elevenlabs.io → Profile → API Keys (opcional) | Pago |
 
-Os nomes dos modelos do Gemini já vêm preenchidos. Se algum der erro 404, confira o nome atual em
-[ai.google.dev/gemini-api/docs/models](https://ai.google.dev/gemini-api/docs/models) e troque só no `.env`.
+Os nomes dos modelos do Gemini já vêm preenchidos. Para ver quais modelos de imagem, voz e vídeo (Veo) a sua
+chave pode usar, e se os do seu `.env` estão entre eles, rode:
+```bash
+.venv/bin/python scripts/listar_modelos.py
+```
+Se um nome não estiver liberado, troque só no `.env`. O Veo só aparece com o faturamento do projeto ativo.
 
 > **Nunca** coloque chaves no GitHub, em chats ou em prints. O `.env` já está fora do Git pelo `.gitignore`.
 > Crie um orçamento com alerta no Google Cloud (Faturamento → Orçamentos e alertas) antes de produzir em volume.
@@ -166,7 +170,7 @@ Para agendar ou pedir por e-mail: `n8n/LEIAME.md`. Para rodar na nuvem: `.github
 | `.claude/skills/` | Os comandos: produzir-video, ideias-video, roteiro, dublar-video, novo-estilo, usar-minhas-imagens |
 | `.claude/settings.json` | Permissões: scripts rodam sem perguntar; Veo e publicação pedem confirmação; chaves bloqueadas |
 | `estilos/` | realista, infantil, biblico, animado, misterio, minimalista (e os que você criar) |
-| `scripts/` | Produção: imagens, Pexels, corte/numeração, narração, sincronia, Veo, montagem, Remotion, thumbnail, pesquisa, upload |
+| `scripts/` | Produção: imagens, Pexels, corte/numeração, narração, sincronia, Veo, montagem, Remotion, thumbnail, pesquisa, upload, lista de modelos do Gemini |
 | `remotion/` | Motor profissional de vídeo (React): transições, legendas animadas, efeitos por estilo |
 | `fontes/` | Fontes baixadas por `scripts/baixar_fontes.py` |
 | `musicas/` | Suas trilhas (Biblioteca de Áudio do YouTube, grátis) |

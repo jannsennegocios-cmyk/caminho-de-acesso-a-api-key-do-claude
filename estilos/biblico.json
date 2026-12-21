@@ -5,6 +5,7 @@
   "negativo": "no text, no modern objects, no watermark, respectful depiction",
   "voz": "Algenib",
   "tom_narracao": "Narre com reverência, voz grave e calma, tom de contador de histórias sagradas",
+  "ppm": 90,
   "musica": "coral suave ou cordas épicas",
   "movimento_padrao": "zoom_out",
   "pausa_entre_cenas": 0.6,

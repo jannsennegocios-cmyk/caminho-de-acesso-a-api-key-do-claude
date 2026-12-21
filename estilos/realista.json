@@ -5,6 +5,7 @@
   "negativo": "no text, no watermark, no logos, no distorted hands, no real identifiable people",
   "voz": "Charon",
   "tom_narracao": "Narre como um documentarista sério e envolvente, ritmo médio, pausas dramáticas",
+  "ppm": 150,
   "musica": "ambiente cinematográfica discreta",
   "movimento_padrao": "zoom_in",
   "pausa_entre_cenas": 0.35,

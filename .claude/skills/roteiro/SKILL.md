@@ -8,7 +8,9 @@ Escreva em `<pasta>/roteiro.json`, seguindo o CLAUDE.md e o estilo escolhido em 
 - Gancho nos primeiros 5 segundos (cena 1): pergunta, promessa ou fato surpreendente. Nada de "olá, pessoal".
 - Uma ideia por cena. Narração de cada cena com 12 a 35 palavras (Shorts: 8 a 20). Isso dá 4 a 12 s por imagem,
   o ritmo que segura a atenção. Vídeo de 8 min tem cerca de 60 a 90 cenas; Short de 45 s, 8 a 12 cenas.
-- Conte as palavras: a narração fala cerca de 150 por minuto. Short de 30 a 50 s = 75 a 125 palavras no total.
+- Conte as palavras: o campo `ppm` do estilo diz quantas palavras por minuto a voz fala (bíblico, calmo: 90;
+  os outros, cerca de 150). Total de palavras = segundos desejados × ppm ÷ 60, menos `pausa_entre_cenas` × cenas.
+  Ex.: Short de 45 s no bíblico, 8 cenas: (45 − 5) × 90 ÷ 60 = 60 palavras. No 16:9, use a duração pedida.
   Nunca prometa duração ("em menos de um minuto") no título ou na descrição: ela só é conhecida depois da narração.
 - Frases curtas, faladas, no tom do estilo. Números por extenso quando soarem melhor falados.
 - Fatos: só o que está em `fontes.md`. Para temas bíblicos, cite livro e capítulo em `fontes.md` e não invente diálogos.

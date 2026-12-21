@@ -95,10 +95,11 @@ story.append(Spacer(1, 0.6 * cm))
 p("Versão 2.1. Feito para quem vai montar tudo sozinho: cada passo diz <b>o que instalar</b>, <b>onde clicar</b>, "
   "<b>o que digitar</b> e <b>como saber se deu certo</b>. O projeto pronto (scripts, comandos, estilos e o motor Remotion) "
   "fica no GitHub, em " + M("github.com/jannsennegocios-cmyk/caminho-de-acesso-a-api-key-do-claude") + " (o capítulo 5 mostra como baixar), e o código completo está no Anexo deste guia.")
-ok("<b>Já testado:</b> preparação e numeração das imagens (inclusive fotos suas), sincronia palavra por palavra com o Whisper, "
-   "montagem rápida com FFmpeg, montagem profissional com Remotion, legendas no estilo, Shorts 9:16, música com "
-   "abaixamento automático e thumbnail. <b>Ainda não testado:</b> as chamadas pagas ao Gemini (imagem, voz, Veo), "
-   "ao Pexels e ao YouTube, que dependem das suas chaves. O primeiro teste completo será no seu computador (capítulo 6).")
+ok("<b>Já testado de ponta a ponta:</b> o " + M("pipeline.sh") + " com o Claude pesquisando e escrevendo o roteiro, "
+   "imagens e narração reais do Gemini, corte e numeração das imagens (inclusive fotos suas), sincronia palavra por palavra "
+   "com o Whisper, montagem com FFmpeg e com Remotion, legendas no estilo, Shorts 9:16, thumbnail e a revisão do Claude. "
+   "<b>Ainda não testado:</b> o Veo (exige faturamento ativo no projeto), o Pexels, a publicação no YouTube, os fluxos do n8n "
+   "e o GitHub Actions.")
 h2("Sumário")
 for linha in ["1. Como funciona a central (e como os profissionais trabalham)",
               "2. O que você precisa: grátis, pago e o que você já tem",
@@ -327,8 +328,12 @@ h2("5.3 Preencher o .env")
 code("""
 code .env        # abre no VS Code (ou: nano .env, salve com Ctrl+O, Enter, Ctrl+X)
 """)
-p("Preencha as chaves do capítulo 4. Os nomes de modelo do Gemini já vêm preenchidos; se algum der erro 404, confira o nome atual "
-  "em ai.google.dev/gemini-api/docs/models e troque só ali.")
+p("Preencha as chaves do capítulo 4. Os nomes de modelo do Gemini já vêm preenchidos. Para ver quais modelos de imagem, "
+  "voz e vídeo (Veo) a sua chave pode usar, e se os do seu " + M(".env") + " estão entre eles, rode o comando abaixo. "
+  "Se um nome não estiver liberado, troque só no " + M(".env") + ". O Veo só aparece com o faturamento do projeto ativo.")
+code("""
+.venv/bin/python scripts/listar_modelos.py
+""")
 h2("5.4 CLAUDE.md: a identidade do canal")
 p("Abra o " + M("CLAUDE.md") + " e preencha nome, nicho, público, estilo e formato padrão, motor de montagem, frequência e tom. "
   "O Claude lê esse arquivo toda vez. A seção <b>Aprendizados</b> cresce com o tempo: quando você corrigir algo "
@@ -623,7 +628,7 @@ bul(["Chaves só no " + M(".env") + "; o Claude Code está proibido de lê-lo; "
 h1("20. Problemas comuns e soluções")
 tbl([["Problema", "Causa provável", "Solução"],
      ["API_KEY_SERVICE_BLOCKED", "Chave restrita sem a Generative Language API", "Capítulo 4.2"],
-     ["404 model not found (Gemini)", "Nome de modelo mudou", "Atualize o nome no .env"],
+     ["404 model not found (Gemini)", "Nome de modelo mudou ou não liberado (Veo exige faturamento)", "Rode scripts/listar_modelos.py e troque o nome no .env"],
      ["429 / quota exceeded", "Limite de uso", "O script espera e tenta de novo; ative faturamento ou aguarde"],
      ["Erro de faturamento no Veo", "Projeto sem faturamento", "Capítulo 4.1"],
      ["Whisper lento", "Computador sem placa de vídeo", "WHISPER_MODEL=base no .env"],
@@ -660,7 +665,7 @@ arquivos = (["CLAUDE.md", ".env.example", ".claude/settings.json", "pipeline.sh"
             + [f"scripts/{n}" for n in ("comum.py", "novo_video.py", "gemini_imagem.py", "pexels.py", "preparar_imagens.py",
                                         "gemini_tts.py", "alinhar.py", "animar.py", "montar.py", "render_remotion.py",
                                         "thumbnail.py", "baixar_fontes.py", "pesquisar_youtube.py", "clonar_idioma.py",
-                                        "youtube_upload.py")]
+                                        "youtube_upload.py", "listar_modelos.py")]
             + ["remotion/package.json", "remotion/src/Root.tsx", "remotion/src/temas.ts", "remotion/src/Video.tsx"])
 for a in arquivos:
     h3(a)

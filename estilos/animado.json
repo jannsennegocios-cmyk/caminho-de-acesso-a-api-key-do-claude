@@ -5,6 +5,7 @@
   "negativo": "no text, no watermark",
   "voz": "Puck",
   "tom_narracao": "Narre com energia, empolgado, ritmo rápido como youtuber",
+  "ppm": 150,
   "musica": "eletrônica animada",
   "movimento_padrao": "pan_dir",
   "pausa_entre_cenas": 0.2,
