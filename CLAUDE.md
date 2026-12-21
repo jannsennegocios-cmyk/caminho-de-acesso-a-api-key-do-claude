@@ -54,5 +54,10 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
 - Depois de publicar cada vídeo completo, faça e publique (sem perguntar de novo) um Short de resumo, até 60 s,
   9:16: ~13 cenas fortes do vídeo, com os mesmos áudios (audio/NNN.wav) e desenhos (brutas/), título com #shorts e
   link do vídeo completo na descrição. Pasta `producao/AAAA-MM-DD-short-<tema>/`.
+- Mudança só num trecho de um vídeo já pronto (ex.: final novo): não renderize o vídeo inteiro (~45 min).
+  Renderize só as cenas do trecho num projeto de prévia e emende no `video_final.mp4` num quadro-chave
+  (ffmpeg: cabeça com `-c copy`, cauda recodificada, áudio = `narracao.wav` inteira). Leva poucos minutos.
+- Pedido de apoio com Pix: `"qr_imagem": "extras/qr_pix.png"` no roteiro e `"qr": true` nas cenas; só o QR
+  (sem nome, chave ou CPF), no canto inferior direito, ~32% da altura; confira que um quadro do vídeo é lido.
 - O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
   `sincronizar_narracao.py`.
