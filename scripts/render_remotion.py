@@ -23,6 +23,9 @@ for c in tl["cenas"]:
             (job / c[campo]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(pasta / c[campo], job / c[campo])
 shutil.copy(pasta / tl["narracao"], job / tl["narracao"])
+if tl.get("qr_imagem"):   # QR Code do Pix (cenas com "qr": true)
+    (job / tl["qr_imagem"]).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(pasta / tl["qr_imagem"], job / tl["qr_imagem"])
 if tl.get("musica"):
     ext = Path(tl["musica"]).suffix
     shutil.copy(tl["musica"], job / f"musica{ext}")

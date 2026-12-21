@@ -8,12 +8,12 @@ import {Estilo, usarFonte} from './temas';
 export type Cena = {
   n: number; inicio: number; fim: number; duracao: number;
   imagem: string | null; clipe: string | null; movimento: string;
-  imagem_b?: string | null; animacao?: string | null; texto: string; texto_tela?: string | null;
+  imagem_b?: string | null; animacao?: string | null; texto: string; texto_tela?: string | null; qr?: boolean;
 };
 export type Palavra = {w: string; inicio: number; fim: number; c?: number};
 export type Timeline = {
   fps: number; largura: number; altura: number; duracao_total: number; estilo: string; titulo: string;
-  narracao: string; musica: string | null; musica_volume: number; cenas: Cena[]; palavras: Palavra[];
+  narracao: string; musica: string | null; musica_volume: number; cenas: Cena[]; palavras: Palavra[]; qr_imagem?: string | null;
 };
 export type VideoProps = {base: string; timeline: Timeline | null; estiloDados?: Estilo; fonteArquivo?: string | null};
 
@@ -29,6 +29,19 @@ const poseB = (f: number, fps: number, quadros: number, modo?: string | null) =>
   const ciclo = 0.9;                       // segundos por ida e volta
   const fase = (t % ciclo) / ciclo;
   return fase < 0.5 ? 0 : 1;               // troca seca, como desenho animado à mão
+};
+
+// QR Code do Pix no canto inferior direito, do começo do pedido de apoio até o fim do vídeo.
+const QrPix: React.FC<{src: string}> = ({src}) => {
+  const f = useCurrentFrame();
+  const {fps, height} = useVideoConfig();
+  const k = interpolate(f, [0, 0.4 * fps], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.6))});
+  const alto = Math.round(height * 0.36);
+  return <AbsoluteFill>
+    <Img src={src} style={{position: 'absolute', right: '3%', bottom: '5%', height: alto, opacity: Math.min(1, k * 1.5),
+      transform: `scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * -6}deg)`, transformOrigin: '100% 100%',
+      filter: 'drop-shadow(0 6px 10px rgba(60,40,20,0.35))'}} />
+  </AbsoluteFill>;
 };
 
 const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: string; areaTopo?: number}> = ({cena, base, quadros, filtro, areaTopo}) => {
@@ -51,6 +64,7 @@ const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: strin
     x = 0.12 * ruido(2); y = 0.12 * ruido(3); giro = 0.15 * ruido(4);
   }
   if (cena.movimento === 'parado') escala = 1 + 0.025 * p;   // cena estática: quase parada
+  if (cena.qr) x -= 9;   // cenas com o QR Code do Pix: desenho um pouco à esquerda, QR no canto direito
   const estiloMidia: React.CSSProperties = {
     width: '100%', height: '100%', objectFit: 'cover',
     transform: `scale(${escala}) translate(${x}%, ${y}%) rotate(${giro}deg)`,
@@ -207,6 +221,12 @@ export const Video: React.FC<VideoProps> = ({base, timeline, estiloDados, fonteA
       {e.efeitos.holofote && <AbsoluteFill style={{mixBlendMode: 'screen',
         background: 'radial-gradient(ellipse 55% 60% at 50% 58%, rgba(255,255,255,0.3), rgba(255,255,255,0) 70%)'}} />}
       {e.efeitos.vinheta && <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />}
+      {(() => {
+        const qrs = timeline.cenas.filter((c) => c.qr);
+        if (!timeline.qr_imagem || !qrs.length) return null;
+        const de = Math.round(qrs[0].inicio * fps);
+        return <Sequence from={de} name="QR Pix"><QrPix src={arq(base, timeline.qr_imagem)} /></Sequence>;
+      })()}
       {e.legenda.modo === 'frase'
         ? <FraseTopo cenas={timeline.cenas} palavras={timeline.palavras} e={e} familia={familia} />
         : <Legendas palavras={timeline.palavras} e={e} familia={familia} />}

@@ -92,7 +92,7 @@ for i, c in enumerate(rot["cenas"]):
                      "clipe": f"clipes/{n}.mp4" if clipe.exists() else None,
                      "imagem_b": f"imagens/{n}_b.png" if (pasta / "imagens" / f"{n}_b.png").exists() else None,
                      "animacao": (c.get("animacao") or {}).get("modo"),
-                     "movimento": mov, "texto": c["narracao"], "texto_tela": c.get("texto_tela")})
+                     "movimento": mov, "texto": c["narracao"], "texto_tela": c.get("texto_tela"), "qr": bool(c.get("qr"))})
     palavras += [{**p, "c": c["n"]} for p in palavras_da_cena(norm, c["narracao"], cursor, dur)]
     print(f"cena {n}: {cursor:7.2f}s -> {cursor + dur + resto:7.2f}s")
     cursor += dur + resto
@@ -130,7 +130,7 @@ salvar_json(pasta / "timeline.json", {
     "fps": FPS, "largura": W, "altura": H, "duracao_total": round(cursor, 3),
     "estilo": est["nome"], "titulo": rot.get("titulo", ""), "narracao": "narracao.wav",
     "musica": musica, "musica_volume": rot.get("musica_volume", 0.12),
-    "cenas": cenas_tl, "palavras": palavras})
+    "cenas": cenas_tl, "palavras": palavras, "qr_imagem": rot.get("qr_imagem")})
 from volume_youtube import normalizar   # volume no padrão do YouTube (-14 LUFS)
 normalizar(pasta / "narracao.wav")
 print(f"Duração total: {cursor:.1f}s. Gerados narracao.wav, timeline.json e legendas.srt.")
