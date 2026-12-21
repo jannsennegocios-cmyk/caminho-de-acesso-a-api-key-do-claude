@@ -19,7 +19,7 @@ def caixa_do_desenho(img, folga=0.07, zoom_max=1.8):
     """Caixa (x0, y0, x1, y1) na proporção da imagem, em volta do desenho, centralizada nele."""
     w, h = img.size
     a = np.asarray(img.convert("RGB").filter(ImageFilter.GaussianBlur(2))).astype(np.float32)
-    dif = np.abs(a - cor_do_papel(img)).max(axis=2) > 32
+    dif = np.abs(a - cor_do_papel(img)).max(axis=2) > 60   # só a tinta: ignora luz suave e degradês
     cols = np.where(dif.mean(axis=0) > 0.004)[0]
     rows = np.where(dif.mean(axis=1) > 0.004)[0]
     if len(cols) < 10 or len(rows) < 10:
@@ -39,14 +39,42 @@ def caixa_do_desenho(img, folga=0.07, zoom_max=1.8):
     return (round(cx - bw / 2), round(cy - bh / 2), round(cx + bw / 2), round(cy + bh / 2))
 
 
-def enquadrar(img, tamanho, caixa=None):
+def enquadrar(img, tamanho, caixa=None, ajuste=None):
+    """ajuste (opcional, por cena): {"zoom": 1.3, "y": -0.08, "x": 0} amplia e move o corte (fração da imagem)."""
     caixa = caixa or caixa_do_desenho(img)
+    if ajuste:
+        w, h = img.size
+        x0, y0, x1, y1 = caixa
+        z = ajuste.get("zoom", 1)
+        bw, bh = (x1 - x0) / z, (y1 - y0) / z
+        cx = (x0 + x1) / 2 + ajuste.get("x", 0) * w
+        cy = (y0 + y1) / 2 + ajuste.get("y", 0) * h
+        cx, cy = min(max(cx, bw / 2), w - bw / 2), min(max(cy, bh / 2), h - bh / 2)
+        caixa = (round(cx - bw / 2), round(cy - bh / 2), round(cx + bw / 2), round(cy + bh / 2))
     return img.crop(caixa).resize(tamanho, Image.LANCZOS), caixa
 
 
 # mapa de tons: (luminosidade, cor)
 TONS = [(0, (44, 32, 36)), (70, (50, 66, 104)), (140, (96, 128, 166)), (190, (226, 184, 148)),
         (226, (244, 226, 200)), (255, (251, 244, 228))]
+
+
+SATURACAO = {"cor": 0.28, "mono": 0.12}   # média de saturação de cada nível: todas as cenas ficam parecidas
+
+
+def nivelar(img, alvo):
+    """Ajusta a saturação média da imagem para o alvo (evita cenas que "estouram" ou ficam cinzas)."""
+    hsv = np.asarray(img.convert("HSV")).astype(np.float32)
+    media = hsv[..., 1].mean() / 255
+    fator = min(max(alvo / max(media, 1e-3), 0.2), 2.5)
+    hsv[..., 1] = np.clip(hsv[..., 1] * fator, 0, 255)
+    return Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB")
+
+
+def colorir_nivel(img, nivel="cor"):
+    """nivel "cor": aquarela visível; "mono": lápis sépia quase sem cor. Saturação igual dentro de cada nível."""
+    base = colorir(img, lavagem=0.85 if nivel == "cor" else 0.3)
+    return nivelar(base, SATURACAO[nivel])
 
 
 def colorir(img, forca=0.85, lavagem=0.55):
@@ -79,4 +107,4 @@ def colorir(img, forca=0.85, lavagem=0.55):
 
 if __name__ == "__main__":
     im = Image.open(sys.argv[1]).convert("RGB")
-    colorir(enquadrar(im, im.size)[0]).save(sys.argv[2])
+    colorir_nivel(enquadrar(im, im.size)[0], sys.argv[3] if len(sys.argv) > 3 else "cor").save(sys.argv[2])

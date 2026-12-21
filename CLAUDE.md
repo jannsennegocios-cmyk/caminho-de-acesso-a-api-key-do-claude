@@ -42,5 +42,9 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
 - Desenhos centralizados e do mesmo tamanho, logo abaixo do texto; cor parcial (não totalmente colorido); texto
   em letra de mão grande e marrom. Cenas animadas por poses (`gemini_poses.py`) alternando com cenas paradas,
   com movimento que faça sentido para a frase.
+- Cor equilibrada no vídeo todo: cenas coloridas e monocromáticas alternando (1ª colorida, 2ª mono...), sem
+  trechos longos só de um tipo nem cenas que "estourem" de cor (`"cor_parcial": "alternar"`).
+- Áudio no padrão do YouTube: narração em -14 LUFS, picos até -1,5 dBTP (`volume_youtube.py`, já chamado pelo
+  `alinhar.py`). Confira o vídeo final antes de entregar.
 - O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
   `sincronizar_narracao.py`.

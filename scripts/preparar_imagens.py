@@ -9,7 +9,7 @@ Uso: python scripts/preparar_imagens.py producao/<pasta> [--foco topo|centro|bai
 import csv, re, shutil
 from PIL import Image, ImageOps
 from comum import *
-from colorir import enquadrar, colorir
+from colorir import enquadrar, colorir, colorir_nivel
 
 pasta = pasta_do_video()
 rot = ler_roteiro(pasta)
@@ -62,14 +62,18 @@ for c in rot["cenas"]:
             faltando.append(n)
         linhas.append([n, "clipe" if tem_clipe else "FALTANDO", c["narracao"][:90]])
         continue
+    nivel = c.get("cor") or ("cor" if (len(linhas) % 2 == 0) else "mono")   # alternar: 1ª cor, 2ª mono, ...
+
     def tratar(arq, caixa=None):
         img = ImageOps.exif_transpose(Image.open(arq)).convert("RGB")
         if ENQUADRAR:   # acha o desenho, centraliza e amplia (o corte fica na proporção do vídeo)
             img = ImageOps.fit(img, (round(img.height * W / H), img.height), Image.LANCZOS) if abs(img.width / img.height - W / H) > 0.02 else img
-            img, caixa = enquadrar(img, (W, H), caixa)
+            img, caixa = enquadrar(img, (W, H), caixa, None if caixa else c.get("enquadre"))
         else:
             img = ImageOps.fit(img, (W, H), Image.LANCZOS, centering=foco)
-        if COR:
+        if COR == "alternar":
+            img = colorir_nivel(img, nivel)
+        elif COR:
             img = colorir(img)
         return img, caixa
 

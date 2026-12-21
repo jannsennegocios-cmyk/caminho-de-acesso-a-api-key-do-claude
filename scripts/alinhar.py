@@ -131,4 +131,6 @@ salvar_json(pasta / "timeline.json", {
     "estilo": est["nome"], "titulo": rot.get("titulo", ""), "narracao": "narracao.wav",
     "musica": musica, "musica_volume": rot.get("musica_volume", 0.12),
     "cenas": cenas_tl, "palavras": palavras})
+from volume_youtube import normalizar   # volume no padrão do YouTube (-14 LUFS)
+normalizar(pasta / "narracao.wav")
 print(f"Duração total: {cursor:.1f}s. Gerados narracao.wav, timeline.json e legendas.srt.")

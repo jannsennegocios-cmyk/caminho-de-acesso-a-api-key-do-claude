@@ -39,5 +39,5 @@
     "fundo": "#EEE2CE"
   },
   "enquadrar": true,
-  "cor_parcial": true
+  "cor_parcial": "alternar"
 }
