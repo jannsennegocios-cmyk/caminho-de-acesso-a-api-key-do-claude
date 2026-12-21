@@ -7,7 +7,7 @@ import {Estilo, usarFonte} from './temas';
 
 export type Cena = {
   n: number; inicio: number; fim: number; duracao: number;
-  imagem: string | null; clipe: string | null; movimento: string; texto: string;
+  imagem: string | null; clipe: string | null; movimento: string; texto: string; texto_tela?: string | null;
 };
 export type Palavra = {w: string; inicio: number; fim: number; c?: number};
 export type Timeline = {
@@ -29,9 +29,17 @@ const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: strin
   if (cena.movimento === 'zoom_out') escala = 1.15 - 0.15 * p;
   if (cena.movimento === 'pan_dir') { escala = 1.12; x = -5 + 10 * p; }
   if (cena.movimento === 'pan_esq') { escala = 1.12; x = 5 - 10 * p; }
+  let y = 0, giro = 0;
+  if (cena.movimento === 'rabisco') {
+    // "Animação" gratuita: o desenho treme como animação feita à mão (muda a cada 4 quadros) e aproxima devagar.
+    const passo = Math.floor(f / 4);
+    const ruido = (k: number) => Math.sin(passo * 12.9898 + k * 78.233 + cena.n * 3.1) * 43758.5453 % 1;
+    escala = 1.04 + 0.08 * p + 0.004 * ruido(1);
+    x = 0.25 * ruido(2); y = 0.25 * ruido(3); giro = 0.35 * ruido(4);
+  }
   const estiloMidia: React.CSSProperties = {
     width: '100%', height: '100%', objectFit: 'cover',
-    transform: `scale(${escala}) translateX(${x}%)`, filter: filtro === 'none' ? undefined : filtro,
+    transform: `scale(${escala}) translate(${x}%, ${y}%) rotate(${giro}deg)`, filter: filtro === 'none' ? undefined : filtro,
   };
   return (
     <AbsoluteFill style={{opacity: entra, overflow: 'hidden'}}>
@@ -89,6 +97,27 @@ const Legendas: React.FC<{palavras: Palavra[]; e: Estilo; familia: string}> = ({
   );
 };
 
+const FraseTopo: React.FC<{cenas: Cena[]; e: Estilo; familia: string}> = ({cenas, e, familia}) => {
+  const f = useCurrentFrame();
+  const {fps, width, height} = useVideoConfig();
+  const t = f / fps;
+  const L = e.legenda;
+  const cena = cenas.find((c) => t >= c.inicio && t < c.fim);
+  if (!cena) return null;
+  const texto = cena.texto_tela || cena.texto;
+  const escalaTela = Math.min(width, height) / 1080;
+  const surge = interpolate(f - Math.round(cena.inicio * fps), [0, 0.35 * fps], [0, 1], {extrapolateRight: 'clamp'});
+  const centro = L.posicao === 'centro';
+  return (
+    <AbsoluteFill style={{justifyContent: centro ? 'center' : 'flex-start', alignItems: 'center',
+      paddingTop: centro ? 0 : height * 0.05, paddingLeft: '10%', paddingRight: '10%'}}>
+      <div style={{fontFamily: familia, fontSize: L.tamanho * escalaTela, lineHeight: 1.2, textAlign: 'center',
+        color: L.cor, background: L.fundo, opacity: surge, transform: `translateY(${(1 - surge) * -12}px)`,
+        textTransform: L.maiusculas ? 'uppercase' : 'none'}}>{texto}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Barra: React.FC<{cor: string}> = ({cor}) => {
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
@@ -119,7 +148,9 @@ export const Video: React.FC<VideoProps> = ({base, timeline, estiloDados, fonteA
         );
       })}
       {e.efeitos.vinheta && <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />}
-      <Legendas palavras={timeline.palavras} e={e} familia={familia} />
+      {e.legenda.modo === 'frase'
+        ? <FraseTopo cenas={timeline.cenas} e={e} familia={familia} />
+        : <Legendas palavras={timeline.palavras} e={e} familia={familia} />}
       {e.efeitos.barra_progresso && <Barra cor={e.legenda.destaque} />}
       <Audio src={arq(base, timeline.narracao)} />
       {timeline.musica && <Audio src={arq(base, timeline.musica)} loop

@@ -26,6 +26,8 @@ Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da 
    - `.venv/bin/python scripts/preparar_imagens.py <pasta>` (corta no formato, numera 001, 002... e cria indice.csv)
    Abra 3 ou 4 imagens com a ferramenta Read e confira se combinam com o estilo; refaça as ruins com `--cenas N`.
 5. **Narração:** `.venv/bin/python scripts/gemini_tts.py <pasta>`.
+5b. **Voz gratuita (sem custo):** se o usuário pedir voz grátis ou o estilo tiver `"modelo_voz": "piper"`, use
+   `.venv/bin/python scripts/piper_tts.py <pasta>` no lugar do `gemini_tts.py` (voz neural local, sem chave).
 6. **Sincronia:** `.venv/bin/python scripts/alinhar.py <pasta>` (timeline, legendas palavra por palavra).
 7. **Animação (opcional):** se houver cenas `animar: true`, avise o custo e rode
    `.venv/bin/python scripts/animar.py <pasta>`, depois rode `alinhar.py` de novo para incluir os clipes.

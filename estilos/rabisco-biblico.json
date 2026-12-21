@@ -1,0 +1,37 @@
+{
+  "nome": "rabisco-biblico",
+  "descricao": "Desenho a lápis e nanquim em papel bege, personagens simples e expressivos; frase da cena escrita à mão no alto; cenas paradas alternando com o efeito de animação à mão",
+  "prefixo_imagem": "Hand-drawn pencil and ink sketch illustration on warm beige textured paper, simple expressive cartoon characters with round heads, big emotive eyes and thin stick limbs, loose confident linework, mostly black and soft grey shading with one small accent of warm gold, Jesus drawn with more detail (beard, simple robe, gentle face), clean composition with the subject in the lower two thirds and the top third left as empty paper,",
+  "negativo": "no text, no letters, no words, no numbers, no captions, no speech bubbles with text, no watermark, no logo, no signature, respectful depiction",
+  "voz": "pt_BR-faber-medium",
+  "modelo_voz": "piper",
+  "tom_narracao": "Narre como um amigo próximo, com calma, empatia e acolhimento",
+  "ppm": 180,
+  "musica": "piano suave e reflexivo",
+  "movimento_padrao": "auto",
+  "ciclo_movimento": [
+    "zoom_in",
+    "rabisco",
+    "pan_dir",
+    "rabisco",
+    "zoom_out",
+    "rabisco"
+  ],
+  "pausa_entre_cenas": 0.25,
+  "legenda": {
+    "fonte": "Kalam",
+    "cor": "#1E1B18",
+    "destaque": "#1E1B18",
+    "fundo": "rgba(0,0,0,0)",
+    "posicao": "topo",
+    "modo": "frase",
+    "tamanho": 56,
+    "palavras_por_bloco": 12,
+    "maiusculas": true
+  },
+  "efeitos": {
+    "vinheta": false,
+    "filtro": "none",
+    "barra_progresso": false
+  }
+}

@@ -64,7 +64,7 @@ tmp = Path(tempfile.mkdtemp())
 silencio = b"\x00\x00" * int(TAXA * pausa)
 cursor, cenas_tl, palavras, quadros = 0.0, [], [], []
 mov_padrao = est.get("movimento_padrao", "zoom_in")
-ciclo = ["zoom_in", "pan_dir", "zoom_out", "pan_esq"]
+ciclo = est.get("ciclo_movimento") or ["zoom_in", "pan_dir", "zoom_out", "pan_esq"]
 
 for i, c in enumerate(rot["cenas"]):
     n = num(c["n"])
@@ -88,7 +88,7 @@ for i, c in enumerate(rot["cenas"]):
                      "fim": round(cursor + dur + resto, 3), "duracao": round(dur + resto, 3),
                      "imagem": f"imagens/{n}.png" if imagem.exists() else None,
                      "clipe": f"clipes/{n}.mp4" if clipe.exists() else None,
-                     "movimento": mov, "texto": c["narracao"]})
+                     "movimento": mov, "texto": c["narracao"], "texto_tela": c.get("texto_tela")})
     palavras += [{**p, "c": c["n"]} for p in palavras_da_cena(norm, c["narracao"], cursor, dur)]
     print(f"cena {n}: {cursor:7.2f}s -> {cursor + dur + resto:7.2f}s")
     cursor += dur + resto

@@ -25,6 +25,9 @@ gancho, chamada final, cuidados) e o estilo escolhido em `estilos/<estilo>.json`
   preencha `pexels_busca` com 2 a 4 palavras em inglês). Estilo realista combina bem com "pexels".
 - `animar: true` em no máximo 10% das cenas (as mais importantes): custa caro (Veo).
 - `movimento`: "zoom_in", "zoom_out", "pan_esq", "pan_dir", "parado" ou "auto" (alterna). Omita para usar o do estilo.
+- `imagem_de` (opcional): número de outra cena cuja imagem esta cena reaproveita (economiza imagens;
+  use em falas seguidas sobre a mesma ideia, com movimento diferente). `texto_tela` (opcional): frase curta para
+  estilos com a frase no alto da tela (ex.: rabisco-biblico); sem ela, aparece a narração inteira.
 - `emocao`: uma ou duas palavras (suspense, alegria, reverência, urgência...). Vai para a voz.
 
 ## Formato

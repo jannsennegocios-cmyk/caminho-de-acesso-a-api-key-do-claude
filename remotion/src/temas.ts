@@ -13,7 +13,10 @@ export const usarFonte = (familia: string, arquivo: string | null): string => {
 
 export type Legenda = {
   fonte: string; cor: string; destaque: string; fundo: string;
-  posicao: 'baixo' | 'centro'; tamanho: number; palavras_por_bloco: number; maiusculas: boolean;
+  posicao: 'baixo' | 'centro' | 'topo'; tamanho: number; palavras_por_bloco: number; maiusculas: boolean;
+  // 'palavras' (padrão): blocos curtos com a palavra falada em destaque.
+  // 'frase': a frase da cena (texto_tela, ou a narração) fica no alto durante toda a cena, sem sombra nem contorno.
+  modo?: 'palavras' | 'frase';
 };
 export type Efeitos = {vinheta: boolean; filtro: string; barra_progresso: boolean};
 export type Estilo = {nome: string; legenda: Legenda; efeitos: Efeitos};

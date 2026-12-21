@@ -28,8 +28,8 @@ def gerar(prompt, destino, proporcao=formato):
 if "--so-thumb" not in sys.argv:
     cenas, refazer = cenas_selecionadas(rot)
     for c in cenas:
-        if c.get("fonte_imagem", "gerar") != "gerar":
-            continue
+        if c.get("fonte_imagem", "gerar") != "gerar" or c.get("imagem_de"):
+            continue   # "imagem_de": a cena reaproveita a imagem de outra (preparar_imagens.py copia)
         destino = pasta / "brutas" / f"{num(c['n'])}.png"
         if destino.exists() and not refazer:
             continue

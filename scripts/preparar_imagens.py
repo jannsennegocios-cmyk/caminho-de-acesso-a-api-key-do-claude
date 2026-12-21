@@ -39,8 +39,17 @@ if minhas or pedidas:
         print(f"Aviso: {len(alvo) - len(minhas)} cena(s) ficaram sem imagem sua.")
     salvar_json(pasta / "roteiro.json", rot)
 
-# 2) cortar e numerar
+# 3) cortar e numerar
 faltando, linhas = [], []
+# 2) cenas que reaproveitam a imagem de outra ("imagem_de": número da cena): copia a bruta de lá
+for c in rot["cenas"]:
+    if c.get("imagem_de"):
+        origem = [p for p in (pasta / "brutas").glob(f"{num(c['imagem_de'])}.*") if p.suffix.lower() in EXT]
+        if origem:
+            for velho in (pasta / "brutas").glob(f"{num(c['n'])}.*"):
+                velho.unlink()
+            shutil.copy(origem[0], pasta / "brutas" / f"{num(c['n'])}{origem[0].suffix.lower()}")
+
 for c in rot["cenas"]:
     n = num(c["n"])
     fontes = [p for p in (pasta / "brutas").glob(f"{n}.*") if p.suffix.lower() in EXT]
@@ -52,7 +61,7 @@ for c in rot["cenas"]:
         continue
     img = ImageOps.exif_transpose(Image.open(fontes[0])).convert("RGB")
     img = ImageOps.fit(img, (W, H), Image.LANCZOS, centering=foco)
-    img.save(pasta / "imagens" / f"{n}.png", optimize=True)
+    img.save(pasta / "imagens" / f"{n}.png", compress_level=3)   # rápido; optimize=True levava ~5 s por imagem
     linhas.append([n, c.get("fonte_imagem", "gerar"), c["narracao"][:90]])
 
 with open(pasta / "imagens" / "indice.csv", "w", newline="", encoding="utf-8") as f:

@@ -4,7 +4,7 @@ Uso: python scripts/baixar_fontes.py"""
 import re
 from comum import *
 
-PESOS = {"Montserrat": 800, "Baloo 2": 800, "Cinzel": 700, "Bangers": 400, "Oswald": 700, "Inter": 800, "Anton": 400}
+PESOS = {"Kalam": 700, "Montserrat": 800, "Baloo 2": 800, "Cinzel": 700, "Bangers": 400, "Oswald": 700, "Inter": 800, "Anton": 400}
 familias = set(PESOS)
 for e in (RAIZ / "estilos").glob("*.json"):
     familias.add(json.loads(e.read_text(encoding="utf-8"))["legenda"]["fonte"])
