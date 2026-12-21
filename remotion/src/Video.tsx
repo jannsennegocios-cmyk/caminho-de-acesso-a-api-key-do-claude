@@ -36,9 +36,9 @@ const QrPix: React.FC<{src: string}> = ({src}) => {
   const f = useCurrentFrame();
   const {fps, height} = useVideoConfig();
   const k = interpolate(f, [0, 0.4 * fps], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.6))});
-  const alto = Math.round(height * 0.36);
+  const alto = Math.round(height * 0.324);   // 10% menor que a 1ª versão
   return <AbsoluteFill>
-    <Img src={src} style={{position: 'absolute', right: '3%', bottom: '5%', height: alto, opacity: Math.min(1, k * 1.5),
+    <Img src={src} style={{position: 'absolute', right: '3%', bottom: '11%', height: alto, opacity: Math.min(1, k * 1.5),
       transform: `scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * -6}deg)`, transformOrigin: '100% 100%',
       filter: 'drop-shadow(0 6px 10px rgba(60,40,20,0.35))'}} />
   </AbsoluteFill>;
