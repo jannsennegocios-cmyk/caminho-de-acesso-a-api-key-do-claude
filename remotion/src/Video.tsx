@@ -7,7 +7,8 @@ import {Estilo, usarFonte} from './temas';
 
 export type Cena = {
   n: number; inicio: number; fim: number; duracao: number;
-  imagem: string | null; clipe: string | null; movimento: string; texto: string; texto_tela?: string | null;
+  imagem: string | null; clipe: string | null; movimento: string;
+  imagem_b?: string | null; animacao?: string | null; texto: string; texto_tela?: string | null;
 };
 export type Palavra = {w: string; inicio: number; fim: number; c?: number};
 export type Timeline = {
@@ -18,6 +19,17 @@ export type VideoProps = {base: string; timeline: Timeline | null; estiloDados?:
 
 const TRANSICAO = 0.4; // segundos de fusão entre cenas
 const arq = (base: string, f: string) => staticFile(`${base}/${f}`);
+
+// Animação por poses: a pose B aparece por cima da A. "mudar": troca uma vez (abrir a porta, acender a luz);
+// "alternar" (padrão): vai e volta no ritmo de um gesto (acenar, caminhar, despertador tocando).
+const poseB = (f: number, fps: number, quadros: number, modo?: string | null) => {
+  const t = f / fps;
+  if (modo === 'mudar') return interpolate(f, [quadros * 0.42, quadros * 0.42 + 0.3 * fps], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  if (modo === 'pulsar') return 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.6);   // luz que pulsa, suave
+  const ciclo = 0.9;                       // segundos por ida e volta
+  const fase = (t % ciclo) / ciclo;
+  return fase < 0.5 ? 0 : 1;               // troca seca, como desenho animado à mão
+};
 
 const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: string; areaTopo?: number}> = ({cena, base, quadros, filtro, areaTopo}) => {
   const f = useCurrentFrame();
@@ -59,7 +71,11 @@ const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: strin
       </svg>}
       {cena.clipe
         ? <OffthreadVideo src={arq(base, cena.clipe)} muted style={{...estiloMidia, transform: undefined}} />
-        : cena.imagem ? <Img src={arq(base, cena.imagem)} style={estiloMidia} /> : null}
+        : cena.imagem ? <>
+            <Img src={arq(base, cena.imagem)} style={estiloMidia} />
+            {cena.imagem_b && <Img src={arq(base, cena.imagem_b)} style={{...estiloMidia, position: 'absolute', inset: 0,
+              opacity: poseB(f, fps, quadros, cena.animacao)}} />}
+          </> : null}
     </AbsoluteFill>
   );
 };
@@ -144,13 +160,15 @@ const FraseTopo: React.FC<{cenas: Cena[]; palavras: Palavra[]; e: Estilo; famili
   const texto = paginas.length ? paginas[k].map((p) => p.w).join(' ') : (cena.texto_tela || cena.texto);
   const inicioPag = k === 0 ? cena.inicio : paginas[k][0].inicio - 0.1;
   const escalaTela = Math.min(width, height) / 1080;
-  const reduz = texto.length > 110 ? 0.82 : texto.length > 70 ? 0.92 : 1;
+  const reduz = texto.length > 100 ? 0.8 : texto.length > 70 ? 0.9 : 1;
   const surge = interpolate(t - inicioPag, [0, 0.3], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center'}}>
-      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: '36%',
-        background: `linear-gradient(to bottom, ${L.papel ?? 'rgba(0,0,0,0)'} 55%, rgba(0,0,0,0))`}} />
-      <div style={{position: 'relative', marginTop: height * 0.045, width: '84%', fontFamily: familia,
+      {/* o texto fica centralizado na faixa de cima, logo acima do desenho, tenha 1 ou 3 linhas */}
+      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: `${((e.layout?.texto_area ?? 0.3) + 0.05) * 100}%`,
+        background: `linear-gradient(to bottom, ${L.papel ?? 'rgba(0,0,0,0)'} 75%, rgba(0,0,0,0))`}} />
+      <div style={{position: 'absolute', top: 0, height: height * (e.layout?.texto_area ?? 0.2), display: 'flex',
+        alignItems: 'center', justifyContent: 'center', width: '88%', fontFamily: familia,
         fontSize: L.tamanho * escalaTela * reduz, lineHeight: 1.22, textAlign: 'center', color: L.cor,
         opacity: surge, textTransform: L.maiusculas ? 'uppercase' : 'none'}}>{texto}</div>
     </AbsoluteFill>
@@ -187,7 +205,7 @@ export const Video: React.FC<VideoProps> = ({base, timeline, estiloDados, fonteA
         );
       })}
       {e.efeitos.holofote && <AbsoluteFill style={{mixBlendMode: 'screen',
-        background: 'radial-gradient(ellipse 55% 60% at 50% 58%, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%)'}} />}
+        background: 'radial-gradient(ellipse 55% 60% at 50% 58%, rgba(255,255,255,0.3), rgba(255,255,255,0) 70%)'}} />}
       {e.efeitos.vinheta && <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />}
       {e.legenda.modo === 'frase'
         ? <FraseTopo cenas={timeline.cenas} palavras={timeline.palavras} e={e} familia={familia} />

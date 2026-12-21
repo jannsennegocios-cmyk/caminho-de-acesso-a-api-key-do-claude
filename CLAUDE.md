@@ -39,5 +39,8 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
   extraia quadros do modelo e compare com amostras (`--amostra`).
 - Economia: imagens em mosaico 2x2 (`gemini_grade.py`). Não entregue prévia com imagens provisórias como se fosse
   o vídeo; mostre amostras reais de poucas cenas.
+- Desenhos centralizados e do mesmo tamanho, logo abaixo do texto; cor parcial (não totalmente colorido); texto
+  em letra de mão grande e marrom. Cenas animadas por poses (`gemini_poses.py`) alternando com cenas paradas,
+  com movimento que faça sentido para a frase.
 - O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
   `sincronizar_narracao.py`.

@@ -90,6 +90,8 @@ for i, c in enumerate(rot["cenas"]):
                      "fim": round(cursor + dur + resto, 3), "duracao": round(dur + resto, 3),
                      "imagem": f"imagens/{n}.png" if imagem.exists() else None,
                      "clipe": f"clipes/{n}.mp4" if clipe.exists() else None,
+                     "imagem_b": f"imagens/{n}_b.png" if (pasta / "imagens" / f"{n}_b.png").exists() else None,
+                     "animacao": (c.get("animacao") or {}).get("modo"),
                      "movimento": mov, "texto": c["narracao"], "texto_tela": c.get("texto_tela")})
     palavras += [{**p, "c": c["n"]} for p in palavras_da_cena(norm, c["narracao"], cursor, dur)]
     print(f"cena {n}: {cursor:7.2f}s -> {cursor + dur + resto:7.2f}s")

@@ -9,6 +9,7 @@ Uso: python scripts/preparar_imagens.py producao/<pasta> [--foco topo|centro|bai
 import csv, re, shutil
 from PIL import Image, ImageOps
 from comum import *
+from colorir import enquadrar, colorir
 
 pasta = pasta_do_video()
 rot = ler_roteiro(pasta)
@@ -16,6 +17,8 @@ W, H = dimensoes(rot.get("formato"))
 foco = {"topo": (0.5, 0.2), "baixo": (0.5, 0.8)}.get(
     sys.argv[sys.argv.index("--foco") + 1] if "--foco" in sys.argv else "centro", (0.5, 0.5))
 EXT = (".png", ".jpg", ".jpeg", ".webp")
+est = ler_estilo(rot.get("estilo"))
+ENQUADRAR, COR = est.get("enquadrar", False), est.get("cor_parcial", False)
 
 
 def ordem_natural(p):
@@ -52,16 +55,30 @@ for c in rot["cenas"]:
 
 for c in rot["cenas"]:
     n = num(c["n"])
-    fontes = [p for p in (pasta / "brutas").glob(f"{n}.*") if p.suffix.lower() in EXT]
+    fontes = [p for p in (pasta / "brutas").glob(f"{n}.*") if p.suffix.lower() in EXT and "_b" not in p.stem]
     tem_clipe = (pasta / "clipes" / f"{n}.mp4").exists()
     if not fontes:
         if not tem_clipe:
             faltando.append(n)
         linhas.append([n, "clipe" if tem_clipe else "FALTANDO", c["narracao"][:90]])
         continue
-    img = ImageOps.exif_transpose(Image.open(fontes[0])).convert("RGB")
-    img = ImageOps.fit(img, (W, H), Image.LANCZOS, centering=foco)
+    def tratar(arq, caixa=None):
+        img = ImageOps.exif_transpose(Image.open(arq)).convert("RGB")
+        if ENQUADRAR:   # acha o desenho, centraliza e amplia (o corte fica na proporção do vídeo)
+            img = ImageOps.fit(img, (round(img.height * W / H), img.height), Image.LANCZOS) if abs(img.width / img.height - W / H) > 0.02 else img
+            img, caixa = enquadrar(img, (W, H), caixa)
+        else:
+            img = ImageOps.fit(img, (W, H), Image.LANCZOS, centering=foco)
+        if COR:
+            img = colorir(img)
+        return img, caixa
+
+    img, caixa = tratar(fontes[0])
     img.save(pasta / "imagens" / f"{n}.png", compress_level=3)   # rápido; optimize=True levava ~5 s por imagem
+    # pose B (animação): mesmo corte da pose A, para o personagem não "pular"
+    pose_b = [p for p in (pasta / "brutas").glob(f"{n}_b.*") if p.suffix.lower() in EXT]
+    if pose_b:
+        tratar(pose_b[0], caixa if ENQUADRAR else None)[0].save(pasta / "imagens" / f"{n}_b.png", compress_level=3)
     linhas.append([n, c.get("fonte_imagem", "gerar"), c["narracao"][:90]])
 
 with open(pasta / "imagens" / "indice.csv", "w", newline="", encoding="utf-8") as f:

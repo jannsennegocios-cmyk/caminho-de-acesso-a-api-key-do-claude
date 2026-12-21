@@ -6,15 +6,7 @@ import base64, io
 from PIL import Image
 from comum import *
 
-pasta = pasta_do_video()
-rot = ler_roteiro(pasta)
-est = ler_estilo(rot.get("estilo"))
-modelo = est.get("modelo_grade") or env("GEMINI_GRADE_MODEL", "gemini-3.1-flash-image")
-tamanho = sys.argv[sys.argv.index("--tamanho") + 1] if "--tamanho" in sys.argv else "2K"
-formato = "9:16" if rot.get("formato") == "9:16" else "16:9"
 POS = ["top-left", "top-right", "bottom-left", "bottom-right"]
-(pasta / "brutas").mkdir(exist_ok=True)
-(pasta / "grades").mkdir(exist_ok=True)
 
 
 def gutter(perfil, n):
@@ -69,13 +61,24 @@ def gerar(grupo, destino_grade):
     sys.exit(f"Não consegui um mosaico 2x2 válido para as cenas {[c['n'] for c in grupo]}")
 
 
-cenas, refazer = cenas_selecionadas(rot)
-faltam = [c for c in cenas if c.get("fonte_imagem", "gerar") == "gerar" and not c.get("imagem_de")
-          and c.get("imagem_prompt") and (refazer or not (pasta / "brutas" / f"{num(c['n'])}.png").exists())]
-print(f"{len(faltam)} imagens em {-(-len(faltam) // 4)} mosaicos ({modelo}, {tamanho})")
-for i in range(0, len(faltam), 4):
-    grupo = faltam[i:i + 4]
-    cortes = gerar(grupo, pasta / "grades" / f"grade_{num(grupo[0]['n'])}.png")
-    for c, img in zip(grupo, cortes):
-        img.save(pasta / "brutas" / f"{num(c['n'])}.png")
-    print(f"mosaico {i // 4 + 1}: cenas {', '.join(num(c['n']) for c in grupo)} ok")
+if __name__ == "__main__":
+    pasta = pasta_do_video()
+    rot = ler_roteiro(pasta)
+    est = ler_estilo(rot.get("estilo"))
+    modelo = est.get("modelo_grade") or env("GEMINI_GRADE_MODEL", "gemini-3.1-flash-image")
+    tamanho = sys.argv[sys.argv.index("--tamanho") + 1] if "--tamanho" in sys.argv else "2K"
+    formato = "9:16" if rot.get("formato") == "9:16" else "16:9"
+    (pasta / "brutas").mkdir(exist_ok=True)
+    (pasta / "grades").mkdir(exist_ok=True)
+
+
+    cenas, refazer = cenas_selecionadas(rot)
+    faltam = [c for c in cenas if c.get("fonte_imagem", "gerar") == "gerar" and not c.get("imagem_de")
+              and c.get("imagem_prompt") and (refazer or not (pasta / "brutas" / f"{num(c['n'])}.png").exists())]
+    print(f"{len(faltam)} imagens em {-(-len(faltam) // 4)} mosaicos ({modelo}, {tamanho})")
+    for i in range(0, len(faltam), 4):
+        grupo = faltam[i:i + 4]
+        cortes = gerar(grupo, pasta / "grades" / f"grade_{num(grupo[0]['n'])}.png")
+        for c, img in zip(grupo, cortes):
+            img.save(pasta / "brutas" / f"{num(c['n'])}.png")
+        print(f"mosaico {i // 4 + 1}: cenas {', '.join(num(c['n']) for c in grupo)} ok")

@@ -18,7 +18,7 @@ if job.exists():
     shutil.rmtree(job)
 job.mkdir(parents=True)
 for c in tl["cenas"]:
-    for campo in ("imagem", "clipe"):
+    for campo in ("imagem", "imagem_b", "clipe"):
         if c.get(campo):
             (job / c[campo]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(pasta / c[campo], job / c[campo])
@@ -57,9 +57,11 @@ try:
         (pasta / "amostras").mkdir(exist_ok=True)
         for t in amostra:
             saida = pasta / "amostras" / f"{float(t):07.2f}.png"
-            subprocess.run(["npx", "remotion", "still", "src/index.ts", "Video", str(saida), f"--props={props}",
-                            f"--frame={round(float(t) * tl['fps'])}"] + cmd[cmd.index(f"--props={props}") + 1:],
-                           cwd=REM, check=True, capture_output=True)
+            r = subprocess.run(["npx", "remotion", "still", "src/index.ts", "Video", str(saida), f"--props={props}",
+                                f"--frame={round(float(t) * tl['fps'])}"] + cmd[cmd.index(f"--props={props}") + 1:],
+                               cwd=REM, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit(f"Falhou a amostra de {t} s:\n" + (r.stdout + r.stderr)[-3000:])
             print("amostra:", saida)
         sys.exit(0)
     print("Renderizando com Remotion (pode levar alguns minutos)...")

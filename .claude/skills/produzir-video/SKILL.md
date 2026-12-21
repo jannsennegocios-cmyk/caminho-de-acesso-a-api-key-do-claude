@@ -40,6 +40,12 @@ Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da 
 6. **Sincronia:** `.venv/bin/python scripts/alinhar.py <pasta>` (timeline, legendas palavra por palavra).
 7. **Animação (opcional):** se houver cenas `animar: true`, avise o custo e rode
    `.venv/bin/python scripts/animar.py <pasta>`, depois rode `alinhar.py` de novo para incluir os clipes.
+7a. **Animação por poses (barata, recomendada):** escolha cerca de 1 em cada 3 cenas em que um gesto faz sentido
+   (acenar, caminhar, despertador tocando, porta abrindo, luz que pulsa) e grave em cada uma
+   `"animacao": {"pose_b": "<o que muda, em inglês>", "modo": "alternar"|"mudar"|"pulsar"}`. Avise o custo
+   (1 imagem por 4 cenas, cerca de US$ 0,10 cada) e rode `.venv/bin/python scripts/gemini_poses.py <pasta>`, depois
+   `preparar_imagens.py` e `alinhar.py` de novo. Confira as poses lado a lado; apague `brutas/NNN_b.png` quando o
+   desenho inteiro tiver "andado".
 7b. **Conferir o visual em segundos:** `render_remotion.py <pasta> --amostra 3,60,300` gera só esses quadros
    (em segundos) em `<pasta>/amostras/`; abra com Read antes do render completo.
 8. **Rascunho:** `montar.py <pasta> --rascunho` (ou `render_remotion.py <pasta> --rascunho`). No modo

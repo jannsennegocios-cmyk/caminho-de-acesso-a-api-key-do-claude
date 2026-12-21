@@ -1,6 +1,6 @@
 {
   "nome": "rabisco-biblico",
-  "descricao": "Desenho a lápis e nanquim em papel bege, personagens simples e expressivos; frase da cena escrita à mão no alto; cenas paradas alternando com o efeito de animação à mão",
+  "descricao": "Desenho a lápis e nanquim em papel bege, personagens simples e expressivos; frase da cena escrita à mão no alto; cenas paradas alternando com o efeito de animação à mão; desenhos centralizados e com cor parcial (aquarela suave)",
   "prefixo_imagem": "Hand-drawn pencil and ink sketch on warm light grey-beige paper, simple stick-figure cartoon characters with round heads, expressive faces and thin limbs, clothing scribbled with dense pencil hatching, loose confident black ink linework, soft grey pencil shading, small scribbled cast shadows under feet, mostly black and grey, Jesus drawn with more detail (beard, simple robe, gentle face), subject in the lower two thirds, top third left as empty paper,",
   "negativo": "no text, no letters, no words, no numbers, no speech bubbles, no watermark, no logo, no signature, respectful depiction",
   "voz": "pt_BR-faber-medium",
@@ -16,16 +16,16 @@
   "pausa_entre_cenas": 0.25,
   "legenda": {
     "fonte": "Kalam",
-    "cor": "#1E1B18",
-    "destaque": "#1E1B18",
+    "cor": "#3B2A1E",
+    "destaque": "#3B2A1E",
     "fundo": "rgba(0,0,0,0)",
     "posicao": "topo",
     "modo": "frase",
-    "tamanho": 50,
+    "tamanho": 60,
     "palavras_por_bloco": 12,
     "maiusculas": false,
     "palavras_por_pagina": 16,
-    "papel": "rgba(221,214,204,0.93)"
+    "papel": "rgba(238,226,206,0.95)"
   },
   "efeitos": {
     "vinheta": false,
@@ -35,7 +35,9 @@
   },
   "modelo_grade": "gemini-3.1-flash-image",
   "layout": {
-    "texto_area": 0.19,
-    "fundo": "#DDD6CC"
-  }
+    "texto_area": 0.17,
+    "fundo": "#EEE2CE"
+  },
+  "enquadrar": true,
+  "cor_parcial": true
 }
