@@ -8,10 +8,16 @@ from dotenv import load_dotenv
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
 GEMINI = "https://generativelanguage.googleapis.com/v1beta"
+# Nuvem do Claude Code: as chaves ficam nas configurações do ambiente e a rede as injeta nas chamadas.
+NA_NUVEM = bool(os.getenv("CLAUDE_CODE_REMOTE"))
+# O Whisper baixa o modelo pelo HTTP comum (o protocolo Xet do Hugging Face é bloqueado em algumas redes).
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 
 def env(nome, padrao=None):
     v = os.getenv(nome, padrao)
+    if (v is None or v == "") and NA_NUVEM and nome.endswith("_API_KEY"):
+        return "injetada-pela-rede"   # valor de enfeite: a rede da nuvem troca pela chave real
     if v is None or v == "":
         sys.exit(f"Falta a variável {nome} no arquivo .env")
     return v

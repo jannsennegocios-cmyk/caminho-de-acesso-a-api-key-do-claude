@@ -22,5 +22,16 @@ dublar-video, novo-estilo, usar-minhas-imagens). Os scripts ficam em `scripts/` 
 - Cada vídeo vive em `producao/AAAA-MM-DD-tema/` com: roteiro.json, fontes.md, brutas/, imagens/ (001.png...),
   audio/ (001.wav...), clipes/, narracao.wav, timeline.json, legendas.srt, video_final.mp4, thumb.jpg, revisao.md.
 
+## Onde a central roda
+- **Nuvem (Claude Code na web ou no app):** cada sessão começa do zero.
+  - Antes do primeiro script, se a pasta `.venv` não existir, rode `./instalar.sh` (cerca de 1 minuto).
+  - As chaves ficam nas configurações do ambiente, nunca no `.env`.
+  - Os arquivos somem quando a sessão acaba: ao terminar um vídeo, envie ao usuário pela conversa
+    `video_final.mp4`, `thumb.jpg`, `legendas.srt` e `revisao.md`, e avise para baixar.
+  - O `youtube_upload.py` não funciona na nuvem (a autorização abre um navegador). Para publicar, use o
+    vidIQ, se estiver conectado e com o canal autorizado, sempre como privado ou agendado e com o ok do usuário.
+    Sem o vidIQ, o usuário sobe o vídeo pelo YouTube Studio.
+- **Computador do usuário:** instalação pelo README; o `.env` guarda as chaves.
+
 ## Aprendizados (o Claude acrescenta aqui o que o usuário aprovar ou corrigir)
 - 

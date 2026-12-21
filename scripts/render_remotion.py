@@ -44,8 +44,13 @@ destino = pasta / ("rascunho.mp4" if "--rascunho" in sys.argv else "video_final.
 cmd = ["npx", "remotion", "render", "src/index.ts", "Video", str(destino), f"--props={props}"]
 if "--rascunho" in sys.argv:
     cmd += ["--scale=0.5", "--crf=28"]
-if os.getenv("REMOTION_BROWSER"):
-    cmd.append(f"--browser-executable={os.getenv('REMOTION_BROWSER')}")
+navegador = os.getenv("REMOTION_BROWSER")
+if not navegador:
+    # Na nuvem do Claude Code já existe um Chromium; usá-lo evita baixar outro (download bloqueado lá).
+    achados = sorted(Path("/opt/pw-browsers").glob("chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"))
+    navegador = str(achados[-1]) if achados else None
+if navegador:
+    cmd.append(f"--browser-executable={navegador}")
 print("Renderizando com Remotion (pode levar alguns minutos)...")
 try:
     subprocess.run(cmd, cwd=REM, check=True)
