@@ -32,4 +32,12 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
 - **Computador do usuário:** instalação pelo README; o `.env` guarda as chaves.
 
 ## Aprendizados (o Claude acrescenta aqui o que o usuário aprovar ou corrigir)
-- 
+- O texto na tela é o roteiro narrado **inteiro**, palavra por palavra, trocando junto com as cenas. Nunca resumir
+  nem encurtar (o campo texto_tela não substitui a narração). Confira: legenda = narração, cena a cena.
+- Quando o usuário mandar um vídeo modelo, siga o modelo de perto (traço, texto no alto, ritmo das cenas,
+  cenas animadas alternando com paradas) sem copiar marca, personagens ou textos dele. Antes de produzir,
+  extraia quadros do modelo e compare com amostras (`--amostra`).
+- Economia: imagens em mosaico 2x2 (`gemini_grade.py`). Não entregue prévia com imagens provisórias como se fosse
+  o vídeo; mostre amostras reais de poucas cenas.
+- O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
+  `sincronizar_narracao.py`.

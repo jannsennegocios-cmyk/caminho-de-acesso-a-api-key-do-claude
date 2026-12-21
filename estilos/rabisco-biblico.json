@@ -1,8 +1,8 @@
 {
   "nome": "rabisco-biblico",
   "descricao": "Desenho a lápis e nanquim em papel bege, personagens simples e expressivos; frase da cena escrita à mão no alto; cenas paradas alternando com o efeito de animação à mão",
-  "prefixo_imagem": "Hand-drawn pencil and ink sketch illustration on warm beige textured paper, simple expressive cartoon characters with round heads, big emotive eyes and thin stick limbs, loose confident linework, mostly black and soft grey shading with one small accent of warm gold, Jesus drawn with more detail (beard, simple robe, gentle face), clean composition with the subject in the lower two thirds and the top third left as empty paper,",
-  "negativo": "no text, no letters, no words, no numbers, no captions, no speech bubbles with text, no watermark, no logo, no signature, respectful depiction",
+  "prefixo_imagem": "Hand-drawn pencil and ink sketch on warm light grey-beige paper, simple stick-figure cartoon characters with round heads, expressive faces and thin limbs, clothing scribbled with dense pencil hatching, loose confident black ink linework, soft grey pencil shading, small scribbled cast shadows under feet, mostly black and grey, Jesus drawn with more detail (beard, simple robe, gentle face), subject in the lower two thirds, top third left as empty paper,",
+  "negativo": "no text, no letters, no words, no numbers, no speech bubbles, no watermark, no logo, no signature, respectful depiction",
   "voz": "pt_BR-faber-medium",
   "modelo_voz": "piper",
   "tom_narracao": "Narre como um amigo próximo, com calma, empatia e acolhimento",
@@ -10,11 +10,7 @@
   "musica": "piano suave e reflexivo",
   "movimento_padrao": "auto",
   "ciclo_movimento": [
-    "zoom_in",
-    "rabisco",
-    "pan_dir",
-    "rabisco",
-    "zoom_out",
+    "parado",
     "rabisco"
   ],
   "pausa_entre_cenas": 0.25,
@@ -25,13 +21,17 @@
     "fundo": "rgba(0,0,0,0)",
     "posicao": "topo",
     "modo": "frase",
-    "tamanho": 56,
+    "tamanho": 50,
     "palavras_por_bloco": 12,
-    "maiusculas": true
+    "maiusculas": false,
+    "palavras_por_pagina": 20,
+    "papel": "rgba(221,214,204,0.93)"
   },
   "efeitos": {
     "vinheta": false,
     "filtro": "none",
-    "barra_progresso": false
-  }
+    "barra_progresso": false,
+    "holofote": true
+  },
+  "modelo_grade": "gemini-3.1-flash-image"
 }

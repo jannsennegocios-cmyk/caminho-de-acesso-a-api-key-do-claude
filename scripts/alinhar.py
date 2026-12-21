@@ -13,6 +13,8 @@ est = ler_estilo(rot.get("estilo"))
 W, H = dimensoes(rot.get("formato"))
 FPS, TAXA = 30, 48000
 pausa = float(est.get("pausa_entre_cenas", 0.35))
+if rot.get("narracao_unica"):   # narração única do usuário: as pausas já estão no áudio
+    pausa = 0.0
 leg = est["legenda"]
 
 whisper = None
@@ -77,7 +79,7 @@ for i, c in enumerate(rot["cenas"]):
     with wave.open(str(norm)) as w:
         q = w.readframes(w.getnframes()); dur = w.getnframes() / TAXA
     ultima = i == len(rot["cenas"]) - 1
-    resto = 0.8 if ultima else pausa
+    resto = (0.8 if ultima else pausa) if not rot.get("narracao_unica") or ultima else 0.0
     quadros.append(q + (b"\x00\x00" * int(TAXA * resto) if ultima else silencio))
     mov = c.get("movimento") or mov_padrao
     if mov == "auto":

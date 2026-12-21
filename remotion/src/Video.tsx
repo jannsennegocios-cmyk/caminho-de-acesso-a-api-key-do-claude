@@ -30,19 +30,29 @@ const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: strin
   if (cena.movimento === 'pan_dir') { escala = 1.12; x = -5 + 10 * p; }
   if (cena.movimento === 'pan_esq') { escala = 1.12; x = 5 - 10 * p; }
   let y = 0, giro = 0;
-  if (cena.movimento === 'rabisco') {
-    // "Animação" gratuita: o desenho treme como animação feita à mão (muda a cada 4 quadros) e aproxima devagar.
-    const passo = Math.floor(f / 4);
-    const ruido = (k: number) => Math.sin(passo * 12.9898 + k * 78.233 + cena.n * 3.1) * 43758.5453 % 1;
-    escala = 1.04 + 0.08 * p + 0.004 * ruido(1);
-    x = 0.25 * ruido(2); y = 0.25 * ruido(3); giro = 0.35 * ruido(4);
+  const passo = Math.floor(f / 4);
+  const ruido = (k: number) => Math.sin(passo * 12.9898 + k * 78.233 + cena.n * 3.1) * 43758.5453 % 1;
+  const ferve = cena.movimento === 'rabisco';
+  if (ferve) {
+    // "Animação" à mão: as linhas do desenho "fervem" (redesenhadas a cada 4 quadros) e a câmera aproxima devagar.
+    escala = 1.02 + 0.06 * p;
+    x = 0.12 * ruido(2); y = 0.12 * ruido(3); giro = 0.15 * ruido(4);
   }
+  if (cena.movimento === 'parado') escala = 1 + 0.025 * p;   // cena estática: quase parada
   const estiloMidia: React.CSSProperties = {
     width: '100%', height: '100%', objectFit: 'cover',
-    transform: `scale(${escala}) translate(${x}%, ${y}%) rotate(${giro}deg)`, filter: filtro === 'none' ? undefined : filtro,
+    transform: `scale(${escala}) translate(${x}%, ${y}%) rotate(${giro}deg)`,
+    filter: [ferve ? `url(#ferve-${cena.n})` : '', filtro === 'none' ? '' : filtro].join(' ').trim() || undefined,
   };
+  const semente = Math.floor(Math.abs(ruido(5)) * 1000) % 7;
   return (
     <AbsoluteFill style={{opacity: entra, overflow: 'hidden'}}>
+      {ferve && <svg width="0" height="0" style={{position: 'absolute'}}>
+        <filter id={`ferve-${cena.n}`}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed={semente} />
+          <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>}
       {cena.clipe
         ? <OffthreadVideo src={arq(base, cena.clipe)} muted style={{...estiloMidia, transform: undefined}} />
         : cena.imagem ? <Img src={arq(base, cena.imagem)} style={estiloMidia} /> : null}
@@ -97,23 +107,48 @@ const Legendas: React.FC<{palavras: Palavra[]; e: Estilo; familia: string}> = ({
   );
 };
 
-const FraseTopo: React.FC<{cenas: Cena[]; e: Estilo; familia: string}> = ({cenas, e, familia}) => {
+const FraseTopo: React.FC<{cenas: Cena[]; palavras: Palavra[]; e: Estilo; familia: string}> = ({cenas, palavras, e, familia}) => {
+  // O texto narrado aparece INTEIRO no alto, fiel ao roteiro. Cena longa vira páginas, e cada página entra
+  // quando o narrador começa a primeira palavra dela.
   const f = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = f / fps;
   const L = e.legenda;
   const cena = cenas.find((c) => t >= c.inicio && t < c.fim);
   if (!cena) return null;
-  const texto = cena.texto_tela || cena.texto;
+  const doCena = palavras.filter((p) => p.c === cena.n);
+  const max = L.palavras_por_pagina ?? 20;
+  // divide em páginas de tamanho parecido, quebrando de preferência no fim de frase, depois na vírgula
+  const paginas: Palavra[][] = [];
+  let ini = 0;
+  while (ini < doCena.length) {
+    const resto = doCena.length - ini;
+    if (resto <= max) { paginas.push(doCena.slice(ini)); break; }
+    const alvo = ini + Math.round(resto / Math.ceil(resto / max));
+    let melhor = -1, nota = -1e9;
+    for (let q = Math.max(ini + 5, alvo - 7); q <= Math.min(ini + max, doCena.length - 4, alvo + 7); q++) {
+      const w = doCena[q - 1].w;
+      const peso = /[.!?:]["”]?$/.test(w) ? 10 : /[,;]$/.test(w) ? 6 : /^(e|ou|mas|que|porque|para|com)$/i.test(doCena[q].w) ? 2 : 0;
+      const n = peso - Math.abs(q - alvo) * 0.8;
+      if (n > nota) { nota = n; melhor = q; }
+    }
+    if (melhor < 0) melhor = Math.min(ini + max, doCena.length);
+    paginas.push(doCena.slice(ini, melhor)); ini = melhor;
+  }
+  let k = 0;
+  paginas.forEach((pg, i) => { if (i > 0 && t >= pg[0].inicio - 0.1) k = i; });
+  const texto = paginas.length ? paginas[k].map((p) => p.w).join(' ') : (cena.texto_tela || cena.texto);
+  const inicioPag = k === 0 ? cena.inicio : paginas[k][0].inicio - 0.1;
   const escalaTela = Math.min(width, height) / 1080;
-  const surge = interpolate(f - Math.round(cena.inicio * fps), [0, 0.35 * fps], [0, 1], {extrapolateRight: 'clamp'});
-  const centro = L.posicao === 'centro';
+  const reduz = texto.length > 110 ? 0.82 : texto.length > 70 ? 0.92 : 1;
+  const surge = interpolate(t - inicioPag, [0, 0.3], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
-    <AbsoluteFill style={{justifyContent: centro ? 'center' : 'flex-start', alignItems: 'center',
-      paddingTop: centro ? 0 : height * 0.05, paddingLeft: '10%', paddingRight: '10%'}}>
-      <div style={{fontFamily: familia, fontSize: L.tamanho * escalaTela, lineHeight: 1.2, textAlign: 'center',
-        color: L.cor, background: L.fundo, opacity: surge, transform: `translateY(${(1 - surge) * -12}px)`,
-        textTransform: L.maiusculas ? 'uppercase' : 'none'}}>{texto}</div>
+    <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center'}}>
+      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: '36%',
+        background: `linear-gradient(to bottom, ${L.papel ?? 'rgba(0,0,0,0)'} 55%, rgba(0,0,0,0))`}} />
+      <div style={{position: 'relative', marginTop: height * 0.045, width: '84%', fontFamily: familia,
+        fontSize: L.tamanho * escalaTela * reduz, lineHeight: 1.22, textAlign: 'center', color: L.cor,
+        opacity: surge, textTransform: L.maiusculas ? 'uppercase' : 'none'}}>{texto}</div>
     </AbsoluteFill>
   );
 };
@@ -147,9 +182,11 @@ export const Video: React.FC<VideoProps> = ({base, timeline, estiloDados, fonteA
           </Sequence>
         );
       })}
+      {e.efeitos.holofote && <AbsoluteFill style={{mixBlendMode: 'screen',
+        background: 'radial-gradient(ellipse 55% 60% at 50% 58%, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%)'}} />}
       {e.efeitos.vinheta && <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />}
       {e.legenda.modo === 'frase'
-        ? <FraseTopo cenas={timeline.cenas} e={e} familia={familia} />
+        ? <FraseTopo cenas={timeline.cenas} palavras={timeline.palavras} e={e} familia={familia} />
         : <Legendas palavras={timeline.palavras} e={e} familia={familia} />}
       {e.efeitos.barra_progresso && <Barra cor={e.legenda.destaque} />}
       <Audio src={arq(base, timeline.narracao)} />

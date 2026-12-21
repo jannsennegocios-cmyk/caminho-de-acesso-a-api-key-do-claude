@@ -1,6 +1,6 @@
 """Motor profissional (Remotion): transições suaves, legendas animadas palavra por palavra,
 vinheta, filtros de cor e barra de progresso conforme o estilo. Mais bonito e mais lento que o montar.py.
-Uso: python scripts/render_remotion.py producao/<pasta> [--rascunho]
+Uso: python scripts/render_remotion.py producao/<pasta> [--rascunho] [--amostra 12,95.5] (só quadros soltos, em segundos)
 Saída: producao/<pasta>/video_final.mp4 (ou rascunho.mp4)
 Para ajustar visualmente: cd remotion && npm run studio (abre o editor no navegador)."""
 import shutil
@@ -51,8 +51,18 @@ if not navegador:
     navegador = str(achados[-1]) if achados else None
 if navegador:
     cmd.append(f"--browser-executable={navegador}")
-print("Renderizando com Remotion (pode levar alguns minutos)...")
+amostra = sys.argv[sys.argv.index("--amostra") + 1].split(",") if "--amostra" in sys.argv else None
 try:
+    if amostra:   # confere o visual em poucos segundos, sem renderizar o vídeo todo
+        (pasta / "amostras").mkdir(exist_ok=True)
+        for t in amostra:
+            saida = pasta / "amostras" / f"{float(t):07.2f}.png"
+            subprocess.run(["npx", "remotion", "still", "src/index.ts", "Video", str(saida), f"--props={props}",
+                            f"--frame={round(float(t) * tl['fps'])}"] + cmd[cmd.index(f"--props={props}") + 1:],
+                           cwd=REM, check=True, capture_output=True)
+            print("amostra:", saida)
+        sys.exit(0)
+    print("Renderizando com Remotion (pode levar alguns minutos)...")
     subprocess.run(cmd, cwd=REM, check=True)
 finally:
     shutil.rmtree(job, ignore_errors=True)

@@ -34,6 +34,10 @@ def pasta_do_video():
     return p
 
 
+def salvar_roteiro(pasta, roteiro):
+    (Path(pasta) / "roteiro.json").write_text(json.dumps(roteiro, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def ler_roteiro(pasta):
     return json.loads((pasta / "roteiro.json").read_text(encoding="utf-8"))
 

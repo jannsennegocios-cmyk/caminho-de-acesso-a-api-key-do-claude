@@ -17,6 +17,8 @@ export type Legenda = {
   // 'palavras' (padrão): blocos curtos com a palavra falada em destaque.
   // 'frase': a frase da cena (texto_tela, ou a narração) fica no alto durante toda a cena, sem sombra nem contorno.
   modo?: 'palavras' | 'frase';
+  palavras_por_pagina?: number;   // modo frase: máximo de palavras por página de texto
+  papel?: string;   // modo frase: cor do papel atrás do texto (some em degradê)
 };
-export type Efeitos = {vinheta: boolean; filtro: string; barra_progresso: boolean};
+export type Efeitos = {vinheta: boolean; filtro: string; barra_progresso: boolean; holofote?: boolean};
 export type Estilo = {nome: string; legenda: Legenda; efeitos: Efeitos};
