@@ -17,7 +17,8 @@
     "deny": [
       "Read(./.env)",
       "Read(./config/client_secret.json)",
-      "Read(./config/token.json)"
+      "Read(./config/token.json)",
+      "Read(./config/token-*.json)"
     ]
   }
 }

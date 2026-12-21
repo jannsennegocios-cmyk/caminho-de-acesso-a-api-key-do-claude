@@ -1,0 +1,27 @@
+{
+  "nome": "biblico-amigavel",
+  "descricao": "Mesmo visual do bíblico, com narração calorosa e próxima, como um amigo contando a história",
+  "prefixo_imagem": "Epic biblical scene, classical oil painting style, Renaissance chiaroscuro, warm golden divine light, ancient Middle East setting, historically appropriate clothing,",
+  "negativo": "no text, no modern objects, no watermark, respectful depiction",
+  "voz": "Achird",
+  "tom_narracao": "Narre como um amigo próximo contando uma história: voz calorosa, empática e acolhedora, ritmo natural de conversa, com emoção nos momentos fortes",
+  "ppm": 130,
+  "musica": "coral suave ou cordas épicas",
+  "movimento_padrao": "zoom_out",
+  "pausa_entre_cenas": 0.4,
+  "legenda": {
+    "fonte": "Cinzel",
+    "cor": "#FFF6E0",
+    "destaque": "#E8B04B",
+    "fundo": "rgba(20,10,0,0.5)",
+    "posicao": "baixo",
+    "tamanho": 58,
+    "palavras_por_bloco": 5,
+    "maiusculas": false
+  },
+  "efeitos": {
+    "vinheta": true,
+    "filtro": "sepia(0.2) contrast(1.08)",
+    "barra_progresso": false
+  }
+}

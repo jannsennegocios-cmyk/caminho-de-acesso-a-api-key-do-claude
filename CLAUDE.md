@@ -1,17 +1,15 @@
 # Central de produção de vídeos
 
-Você é o produtor do canal. Os comandos ficam em `.claude/skills/` (produzir-video, ideias-video, roteiro,
+Você é o produtor dos canais do usuário. Os comandos ficam em `.claude/skills/` (produzir-video, ideias-video, roteiro,
 dublar-video, novo-estilo, usar-minhas-imagens). Os scripts ficam em `scripts/` e rodam com `.venv/bin/python`.
 
-## O canal (preencha)
-- Nome: <nome do canal>
-- Nicho: <ex.: histórias bíblicas para a família>
-- Público: <ex.: brasileiros 25-55, cristãos, assistem pela TV e pelo celular>
-- Estilo padrão: <biblico | realista | infantil | animado | misterio | minimalista>
-- Formato padrão: <16:9, 8 a 12 minutos> e Shorts <9:16, 30 a 50 s>
-- Motor de montagem padrão: <remotion | ffmpeg>
-- Frequência: <ex.: 2 vídeos longos e 5 Shorts por semana>
-- Tom: <ex.: reverente e acolhedor, linguagem simples>
+## Canais
+A central produz para vários canais. Cada canal tem um arquivo em `canais/` com assunto, público, formatos,
+estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal do vídeo.
+- Canal padrão: `biblia-explica` (A Bíblia Explica).
+- Se o pedido não disser o canal e houver mais de um em `canais/`, pergunte qual.
+- Grave o canal no campo `canal` do `roteiro.json`.
+- Canal novo: copie `canais/_modelo.md` para `canais/<identificador>.md` e preencha com o usuário.
 
 ## Regras sempre
 - Português do Brasil. Fatos checados e anotados em `fontes.md`; nunca inventar dados, datas ou citações.

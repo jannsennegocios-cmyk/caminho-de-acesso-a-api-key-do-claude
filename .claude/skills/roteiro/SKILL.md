@@ -2,7 +2,8 @@
 name: roteiro
 description: Escreve o roteiro de um vídeo do canal no formato roteiro.json (cenas, narração, emoção, prompts de imagem, fonte de cada imagem). Use ao criar ou reescrever um roteiro.
 ---
-Escreva em `<pasta>/roteiro.json`, seguindo o CLAUDE.md e o estilo escolhido em `estilos/<estilo>.json`.
+Escreva em `<pasta>/roteiro.json`, seguindo o CLAUDE.md, o arquivo do canal em `canais/<canal>.md` (tom, público,
+gancho, chamada final, cuidados) e o estilo escolhido em `estilos/<estilo>.json`.
 
 ## Regras de escrita
 - Gancho nos primeiros 5 segundos (cena 1): pergunta, promessa ou fato surpreendente. Nada de "olá, pessoal".
@@ -29,6 +30,7 @@ Escreva em `<pasta>/roteiro.json`, seguindo o CLAUDE.md e o estilo escolhido em 
 ## Formato
 ```json
 {
+  "canal": "biblia-explica",
   "titulo": "até 60 caracteres, com curiosidade",
   "titulos_alternativos": ["...", "..."],
   "descricao": "2 parágrafos + hashtags (os capítulos com tempos entram só depois do alinhar.py, a partir de timeline.json)",

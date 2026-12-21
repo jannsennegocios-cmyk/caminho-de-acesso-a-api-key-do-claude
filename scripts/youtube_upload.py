@@ -1,5 +1,5 @@
 """Envia o vídeo ao YouTube como PRIVADO (ou agendado), com thumbnail e, opcionalmente, legendas.
-Primeira vez: abre o navegador para você autorizar o canal (o token fica em config/token.json).
+Primeira vez: abre o navegador para você autorizar o canal (o token fica em config/token-<canal>.json).
 Uso: python scripts/youtube_upload.py producao/<pasta> [--video arquivo.mp4] [--agendar 2026-12-24T18:00:00-03:00] [--legendas]
 --legendas envia o legendas.srt como faixa de legenda (custa cota extra da API)."""
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -10,7 +10,10 @@ from googleapiclient.http import MediaFileUpload
 from comum import *
 
 ESCOPOS = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
-TOKEN, SEGREDO = RAIZ / "config" / "token.json", RAIZ / "config" / "client_secret.json"
+_canal = ler_roteiro(pasta_do_video()).get("canal") if len(sys.argv) > 1 else None
+# Um token por canal: cada canal do YouTube é autorizado uma vez (config/token-<canal>.json).
+TOKEN = RAIZ / "config" / (f"token-{_canal}.json" if _canal else "token.json")
+SEGREDO = RAIZ / "config" / "client_secret.json"
 
 
 def credenciais():

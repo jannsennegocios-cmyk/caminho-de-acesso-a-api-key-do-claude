@@ -3,7 +3,8 @@ name: ideias-video
 description: Pesquisa o nicho e sugere ideias de vídeo e Shorts com demanda comprovada, títulos e ganchos. Use quando o usuário pedir ideias, pautas, temas em alta ou títulos.
 argument-hint: "[nicho ou assunto, opcional]"
 ---
-Assunto: $ARGUMENTS (se vazio, use o nicho do CLAUDE.md).
+Assunto: $ARGUMENTS (se vazio, use o assunto do canal padrão em `canais/`; se houver mais de um canal, pergunte qual).
+Leia o arquivo do canal para acertar público, formatos e tom das ideias.
 
 1. Junte sinais de demanda de pelo menos duas fontes:
    - vidIQ (se conectado): palavras-chave com volume, vídeos outliers, tendências do nicho;

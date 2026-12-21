@@ -1,13 +1,14 @@
 ---
 name: produzir-video
 description: Produz um vídeo completo do canal a partir de um tema (pesquisa, roteiro, imagens, narração, sincronia, animação, montagem, thumbnail e SEO) e só publica depois da aprovação do usuário. Use quando o usuário pedir para criar, produzir ou fazer um vídeo ou Short.
-argument-hint: "[tema] [estilo] [short]"
+argument-hint: "[tema] [estilo] [short] [canal]"
 ---
 Pedido: $ARGUMENTS
 
-Antes de tudo, defina com o usuário (pergunte só o que não estiver no pedido ou no CLAUDE.md):
-**tema**, **estilo** (um dos arquivos em `estilos/`), **formato** (16:9 vídeo longo ou 9:16 Short),
-**duração**, **motor** de montagem (`ffmpeg` rápido ou `remotion` profissional; padrão do CLAUDE.md)
+Antes de tudo, defina com o usuário (pergunte só o que não estiver no pedido, no CLAUDE.md ou no arquivo do canal):
+**canal** (um arquivo em `canais/`; leia-o inteiro), **tema**, **estilo** (um dos arquivos em `estilos/`; padrão do
+canal), **formato** (16:9 vídeo longo ou 9:16 Short),
+**duração**, **motor** de montagem (`ffmpeg` rápido ou `remotion` profissional; padrão do canal)
 e **modo**: semi-automático (padrão, com pausas para aprovar) ou automático (sem pausas até a entrega).
 
 Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da raiz do projeto, com `.venv/bin/python`.

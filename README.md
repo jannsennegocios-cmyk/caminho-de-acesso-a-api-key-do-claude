@@ -112,9 +112,12 @@ Se um nome não estiver liberado, troque só no `.env`. O Veo só aparece com o 
 Na primeira publicação, o navegador pede permissão. Se aparecer o aviso de app não verificado, clique em
 **Avançado → Ir para o app**. Os vídeos sobem como **privados**: você publica ou agenda no YouTube Studio.
 
-### Passo 6: personalizar o canal
+### Passo 6: os seus canais
 
-- Preencha o `CLAUDE.md` com nome, nicho, público, estilo e formato padrão, frequência e tom.
+- A central produz para vários canais. Cada um tem um arquivo em `canais/` com assunto, público, formatos,
+  estilo, tom e cuidados. O primeiro já vem pronto: `canais/biblia-explica.md` (A Bíblia Explica).
+- Canal novo: copie `canais/_modelo.md` para `canais/<nome>.md` e preencha, ou peça ao Claude
+  "crie o canal X sobre Y". Diga o canal no pedido, por exemplo `/produzir-video Davi e Golias short curiosidades-do-mundo`.
 - Baixe músicas da **Biblioteca de áudio** do YouTube Studio para `musicas/`, com nomes que digam o clima
   (ex.: `biblico-coral-01.mp3`).
 
@@ -159,7 +162,7 @@ git stash && git pull && git stash pop
 
 ## Modo automático (sem pausas)
 ```bash
-./pipeline.sh "A arca de Noé" biblico 9:16 remotion
+./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion biblia-explica
 ```
 Para agendar ou pedir por e-mail: `n8n/LEIAME.md`. Para rodar na nuvem: `.github/workflows/video.yml`.
 
@@ -169,7 +172,8 @@ Para agendar ou pedir por e-mail: `n8n/LEIAME.md`. Para rodar na nuvem: `.github
 | `CLAUDE.md` | Regras e identidade do canal (preencha!) |
 | `.claude/skills/` | Os comandos: produzir-video, ideias-video, roteiro, dublar-video, novo-estilo, usar-minhas-imagens |
 | `.claude/settings.json` | Permissões: scripts rodam sem perguntar; Veo e publicação pedem confirmação; chaves bloqueadas |
-| `estilos/` | realista, infantil, biblico, animado, misterio, minimalista (e os que você criar) |
+| `canais/` | Um arquivo por canal: assunto, público, formatos, estilo e tom (A Bíblia Explica já vem pronto) |
+| `estilos/` | realista, infantil, biblico, biblico-amigavel, animado, misterio, minimalista (e os que você criar) |
 | `scripts/` | Produção: imagens, Pexels, corte/numeração, narração, sincronia, Veo, montagem, Remotion, thumbnail, pesquisa, upload, lista de modelos do Gemini |
 | `remotion/` | Motor profissional de vídeo (React): transições, legendas animadas, efeitos por estilo |
 | `fontes/` | Fontes baixadas por `scripts/baixar_fontes.py` |
