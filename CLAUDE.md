@@ -51,5 +51,8 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
   `alinhar.py`). Confira o vídeo final antes de entregar.
 - Thumbnail: mostre o personagem do próprio vídeo e o contexto (ex.: o personagem com Jesus/Deus), usando os
   desenhos do vídeo. Nunca um personagem que não aparece no vídeo. Se o usuário mandar a thumbnail dele, use a dele.
+- Depois de publicar cada vídeo completo, faça e publique (sem perguntar de novo) um Short de resumo, até 60 s,
+  9:16: ~13 cenas fortes do vídeo, com os mesmos áudios (audio/NNN.wav) e desenhos (brutas/), título com #shorts e
+  link do vídeo completo na descrição. Pasta `producao/AAAA-MM-DD-short-<tema>/`.
 - O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
   `sincronizar_narracao.py`.
