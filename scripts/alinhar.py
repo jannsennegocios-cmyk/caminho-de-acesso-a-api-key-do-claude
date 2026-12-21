@@ -38,6 +38,10 @@ def palavras_da_cena(arquivo, texto, inicio, dur):
             ouvidas = [w for s in segs for w in (s.words or [])]
         except Exception as e:
             print(f"  Whisper falhou nesta cena ({e.__class__.__name__}); usando tempos estimados.")
+    if len(ouvidas) > len(roteiro_pal) * 1.5 + 3:     # bem mais fala que texto: a voz leu a instrução de tom?
+        print(f"  AVISO: na cena {Path(arquivo).stem} a voz falou {len(ouvidas)} palavras, mas o roteiro tem "
+              f"{len(roteiro_pal)}. Ouça o áudio; se ela leu a instrução de tom, refaça com "
+              f"gemini_tts.py <pasta> --cenas {int(Path(arquivo).stem)}")
     if ouvidas and len(ouvidas) == len(roteiro_pal):   # mesmo número: tempos do Whisper, grafia do roteiro
         return [{"w": p, "inicio": round(inicio + w.start, 3), "fim": round(inicio + w.end, 3)}
                 for p, w in zip(roteiro_pal, ouvidas)]
