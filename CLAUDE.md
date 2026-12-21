@@ -49,5 +49,7 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
   trechos longos só de um tipo nem cenas que "estourem" de cor (`"cor_parcial": "alternar"`).
 - Áudio no padrão do YouTube: narração em -14 LUFS, picos até -1,5 dBTP (`volume_youtube.py`, já chamado pelo
   `alinhar.py`). Confira o vídeo final antes de entregar.
+- Thumbnail: mostre o personagem do próprio vídeo e o contexto (ex.: o personagem com Jesus/Deus), usando os
+  desenhos do vídeo. Nunca um personagem que não aparece no vídeo. Se o usuário mandar a thumbnail dele, use a dele.
 - O usuário pode narrar por conta própria (voz Enzo no AI Studio) e mandar um arquivo único: use
   `sincronizar_narracao.py`.
