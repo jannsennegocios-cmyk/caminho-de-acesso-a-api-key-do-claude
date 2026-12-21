@@ -42,6 +42,9 @@ estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal 
 - Desenhos centralizados e do mesmo tamanho, logo abaixo do texto; cor parcial (não totalmente colorido); texto
   em letra de mão grande e marrom. Cenas animadas por poses (`gemini_poses.py`) alternando com cenas paradas,
   com movimento que faça sentido para a frase.
+- Enquadramento harmonizado: todas as cenas com o mesmo tamanho e posição (zoom até 1,15), margem de papel em
+  volta e bordas esfumadas, para que zooms e animações nunca cortem o desenho nem encostem na legenda.
+- No fim de toda produção, rode `scripts/diagnostico.py <pasta>` e entregue o `diagnostico.md` ao usuário.
 - Cor equilibrada no vídeo todo: cenas coloridas e monocromáticas alternando (1ª colorida, 2ª mono...), sem
   trechos longos só de um tipo nem cenas que "estourem" de cor (`"cor_parcial": "alternar"`).
 - Áudio no padrão do YouTube: narração em -14 LUFS, picos até -1,5 dBTP (`volume_youtube.py`, já chamado pelo

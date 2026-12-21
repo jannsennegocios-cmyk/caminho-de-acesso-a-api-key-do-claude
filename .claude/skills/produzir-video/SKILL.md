@@ -56,6 +56,8 @@ Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da 
     fracos, 3 títulos alternativos, descrição com capítulos (use os tempos de `timeline.json`), tags e um texto
     para comentário fixado. Grave essa descrição final (com os capítulos) no campo `descricao` do `roteiro.json`,
     que é o texto que o `youtube_upload.py` envia. Se a descrição trouxer algo que o vídeo não cumpre, corrija.
+11b. **Diagnóstico:** `.venv/bin/python scripts/diagnostico.py <pasta>` confere resolução, volume (-14 LUFS), silêncios,
+   legenda = narração, imagens repetidas, ritmo, animação e cor; corrija o que der ATENÇÃO e entregue o `diagnostico.md`.
 12. **Entrega:** liste `video_final.mp4`, `thumb.jpg`, `legendas.srt`, `revisao.md`, `imagens/indice.csv` e pergunte:
     publicar (privado ou agendado) ou ajustar?
 13. **Ajustes:** altere o roteiro e refaça só o necessário (`--cenas N` nos scripts de imagem e narração), depois

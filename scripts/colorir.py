@@ -15,7 +15,7 @@ def cor_do_papel(img):
     return np.median(borda, axis=0)
 
 
-def caixa_do_desenho(img, folga=0.07, zoom_max=1.8):
+def caixa_do_desenho(img, folga=0.07, zoom_max=1.15):
     """Caixa (x0, y0, x1, y1) na proporção da imagem, em volta do desenho, centralizada nele."""
     w, h = img.size
     a = np.asarray(img.convert("RGB").filter(ImageFilter.GaussianBlur(2))).astype(np.float32)
@@ -51,7 +51,25 @@ def enquadrar(img, tamanho, caixa=None, ajuste=None):
         cy = (y0 + y1) / 2 + ajuste.get("y", 0) * h
         cx, cy = min(max(cx, bw / 2), w - bw / 2), min(max(cy, bh / 2), h - bh / 2)
         caixa = (round(cx - bw / 2), round(cy - bh / 2), round(cx + bw / 2), round(cy + bh / 2))
-    return img.crop(caixa).resize(tamanho, Image.LANCZOS), caixa
+    # Margem de papel em volta (mesma em todas as cenas): o esfumado das bordas e o zoom das animações nunca
+    # cortam o desenho, principalmente embaixo (pés, chão).
+    W, H = tamanho
+    s = MARGEM["escala"]
+    dentro = img.crop(caixa).resize((round(W * s), round(H * s)), Image.LANCZOS)
+    tela = Image.new("RGB", tamanho, PAPEL)
+    # bordas do desenho se dissolvem no papel (sem moldura visível, mesmo em cenas escuras)
+    m = round(min(dentro.size) * 0.07)
+    mascara = Image.new("L", dentro.size, 0)
+    mascara.paste(255, (m, m, dentro.width - m, dentro.height - m))
+    mascara = mascara.filter(ImageFilter.GaussianBlur(m * 0.6))
+    tela.paste(dentro, ((W - dentro.width) // 2, round(H * MARGEM["topo"])), mascara)
+    return tela, caixa
+
+
+PAPEL = (240, 230, 212)   # papel creme em volta de todos os desenhos
+
+
+MARGEM = {"escala": 0.92, "topo": 0.03}   # desenho em 92% do quadro, com esfumado; sobra 3% em cima e 5% embaixo
 
 
 # mapa de tons: (luminosidade, cor)
