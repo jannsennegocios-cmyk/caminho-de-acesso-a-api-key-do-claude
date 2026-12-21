@@ -19,6 +19,9 @@ Diga em uma linha quando cada etapa começa. Rode os scripts sempre a partir da 
    `.venv/bin/python scripts/pesquisar_youtube.py "<tema>"`. Salve fatos e links em `<pasta>/fontes.md`.
 3. **Roteiro:** siga a skill `roteiro`. No modo semi-automático, mostre título, gancho, número de cenas,
    duração estimada e custo estimado (cenas com "gerar" e "animar") e **espere o ok** antes de gastar com mídia.
+3b. **Uma imagem por texto na tela:** depois do roteiro, rode
+   `.venv/bin/python scripts/dividir_cenas.py <pasta> --sem-repetir` (máx. 16 palavras por cena). Cada texto que
+   aparece no alto vira uma cena com desenho próprio; escreva o `imagem_prompt` das cenas novas (ficam `null`).
 4. **Imagens:**
    - **Econômico (padrão para vídeos longos):** `.venv/bin/python scripts/gemini_grade.py <pasta>` gera 4 cenas
      por chamada (mosaico 2x2 em 2K, cortado sozinho): cerca de 1/4 do custo e personagem mais constante.

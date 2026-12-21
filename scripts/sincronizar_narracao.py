@@ -36,7 +36,7 @@ from faster_whisper import WhisperModel
 modelo = WhisperModel(os.getenv("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
 segs, _ = modelo.transcribe(np.frombuffer(bruto16, np.int16).astype(np.float32) / 32768.0,
                             language=rot.get("idioma", "pt-BR")[:2], word_timestamps=True,
-                            initial_prompt=" ".join(c["narracao"] for c in rot["cenas"][:3]))
+                            condition_on_previous_text=False)   # evita pular ou repetir trechos em áudio longo
 ouvidas = [w for s in segs for w in (s.words or []) if norm(w.word)]
 
 # 2) palavras do roteiro, com a cena de cada uma
@@ -63,13 +63,18 @@ for i in range(len(rot["cenas"])):
         inicios.append(None); continue
     k = achou[0]
     inicios.append(max(0.0, ouvidas[par[k]].start - (k - idx[0]) * media))
-# cenas sem nenhuma palavra reconhecida: distribui entre as vizinhas
+# cenas sem nenhuma palavra reconhecida: reparte o tempo entre as vizinhas pelo número de palavras
+npal = [len(c["narracao"].split()) for c in rot["cenas"]]
 for i, v in enumerate(inicios):
     if v is None:
-        ant = next((inicios[j] for j in range(i - 1, -1, -1) if inicios[j] is not None), 0.0)
+        ant_j = next((j for j in range(i - 1, -1, -1) if inicios[j] is not None), None)
         prox_j = next((j for j in range(i + 1, len(inicios)) if inicios[j] is not None), None)
-        prox = inicios[prox_j] if prox_j is not None else total
-        inicios[i] = ant + (prox - ant) / ((prox_j or len(inicios)) - i + 1)
+        ant_t = inicios[ant_j] if ant_j is not None else 0.0
+        prox_t = inicios[prox_j] if prox_j is not None else total
+        a0 = ant_j if ant_j is not None else 0
+        b0 = prox_j if prox_j is not None else len(inicios)
+        feitas, todas = sum(npal[a0:i]), sum(npal[a0:b0])
+        inicios[i] = ant_t + (prox_t - ant_t) * feitas / max(todas, 1)
 inicios[0] = 0.0
 for i in range(1, len(inicios)):   # nunca para trás
     inicios[i] = max(inicios[i], inicios[i - 1] + 0.3)
@@ -104,7 +109,42 @@ for i in range(1, len(inicios)):
     cortes.append(c)
 cortes.append(total)
 
+# 3b) ajuste fino de cada troca: transcreve só os ~8 s em volta e acha a 1ª palavra da cena seguinte
+amostras16 = np.frombuffer(bruto16, np.int16).astype(np.float32) / 32768.0
+for i in range(1, len(rot["cenas"])):
+    a0, a1 = max(cortes[i] - 4.5, 0.0), min(cortes[i] + 4.5, total)
+    trecho = amostras16[int(a0 * 16000): int(a1 * 16000)]
+    sj, _ = modelo.transcribe(trecho, language=rot.get("idioma", "pt-BR")[:2], word_timestamps=True,
+                              condition_on_previous_text=False)
+    ws = [w for x in sj for w in (x.words or []) if norm(w.word)]
+    antes = [norm(p) for p in rot["cenas"][i - 1]["narracao"].split() if norm(p)][-4:]
+    depois = [norm(p) for p in rot["cenas"][i]["narracao"].split() if norm(p)][:4]
+    alvo = antes + depois
+    m2 = difflib.SequenceMatcher(None, alvo, [norm(w.word) for w in ws], autojunk=False)
+    mapa = {a + k: b + k for a, b, n in m2.get_matching_blocks() for k in range(n)}
+    prim = next((k for k in range(len(antes), len(alvo)) if k in mapa), None)
+    ult = next((k for k in range(len(antes) - 1, -1, -1) if k in mapa), None)
+    if prim is None:
+        continue
+    ini_prox = a0 + ws[mapa[prim]].start
+    fim_ant = a0 + ws[mapa[ult]].end if ult is not None and mapa[ult] < mapa[prim] else ini_prox - 0.3
+    novo = max(fim_ant + 0.02, ini_prox - 0.1) if fim_ant < ini_prox else ini_prox - 0.05
+    # o silêncio entre as duas palavras, se houver, decide o ponto exato
+    j0, j1 = int(fim_ant / QUADRO), int(ini_prox / QUADRO) + 1
+    sil = [j for j in range(j0, min(j1, len(silencioso))) if silencioso[j]]
+    if sil and prim != len(antes) and ult is not None:
+        # a 1ª palavra da cena não foi reconhecida: troca no 1º silêncio depois do fim da cena anterior
+        fim_run = sil[0]
+        while fim_run + 1 in sil:
+            fim_run += 1
+        novo = (fim_run + 1) * QUADRO - 0.06
+    elif sil:
+        novo = min(ini_prox - 0.02, (sil[-1] + 1) * QUADRO - 0.06)
+    if cortes[i - 1] + 0.3 < novo < cortes[i + 1] - 0.3:
+        cortes[i] = novo
+
 # 4) grava audio/NNN.wav
+print("Trocas de cena conferidas uma a uma.")
 (pasta / "audio").mkdir(exist_ok=True)
 for i, c in enumerate(rot["cenas"]):
     a, b = int(cortes[i] * TAXA) * 2, int(cortes[i + 1] * TAXA) * 2

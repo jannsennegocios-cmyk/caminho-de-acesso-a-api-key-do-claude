@@ -19,7 +19,7 @@ export type VideoProps = {base: string; timeline: Timeline | null; estiloDados?:
 const TRANSICAO = 0.4; // segundos de fusão entre cenas
 const arq = (base: string, f: string) => staticFile(`${base}/${f}`);
 
-const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: string}> = ({cena, base, quadros, filtro}) => {
+const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: string; areaTopo?: number}> = ({cena, base, quadros, filtro, areaTopo}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const p = interpolate(f, [0, quadros], [0, 1], {extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)});
@@ -46,7 +46,11 @@ const Visual: React.FC<{cena: Cena; base: string; quadros: number; filtro: strin
   };
   const semente = Math.floor(Math.abs(ruido(5)) * 1000) % 7;
   return (
-    <AbsoluteFill style={{opacity: entra, overflow: 'hidden'}}>
+    <AbsoluteFill style={areaTopo ? {opacity: entra, overflow: 'hidden', top: `${areaTopo * 100}%`,
+      height: `${(1 - areaTopo) * 100}%`, left: `${areaTopo * 50}%`, width: `${(1 - areaTopo) * 100}%`,
+      // a faixa de cima fica só para o texto; as bordas do desenho somem no papel
+      WebkitMaskImage: 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)',
+      WebkitMaskComposite: 'source-in', maskComposite: 'intersect'} : {opacity: entra, overflow: 'hidden'}}>
       {ferve && <svg width="0" height="0" style={{position: 'absolute'}}>
         <filter id={`ferve-${cena.n}`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed={semente} />
@@ -171,14 +175,14 @@ export const Video: React.FC<VideoProps> = ({base, timeline, estiloDados, fonteA
   const e = estiloDados;
   const familia = usarFonte(e.legenda.fonte, fonteArquivo ? `${base}/${fonteArquivo}` : null);
   return (
-    <AbsoluteFill style={{background: 'black'}}>
+    <AbsoluteFill style={{background: e.layout?.fundo ?? 'black'}}>
       {timeline.cenas.map((c, i) => {
         const de = Math.round(c.inicio * fps);
         const ultima = i === timeline.cenas.length - 1;
         const dur = Math.round((c.duracao + (ultima ? 0 : TRANSICAO)) * fps);
         return (
           <Sequence key={c.n} from={de} durationInFrames={dur} name={`Cena ${c.n}`}>
-            <Visual cena={c} base={base} quadros={dur} filtro={e.efeitos.filtro} />
+            <Visual cena={c} base={base} quadros={dur} filtro={e.efeitos.filtro} areaTopo={e.layout?.texto_area} />
           </Sequence>
         );
       })}

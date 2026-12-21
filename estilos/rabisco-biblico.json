@@ -24,7 +24,7 @@
     "tamanho": 50,
     "palavras_por_bloco": 12,
     "maiusculas": false,
-    "palavras_por_pagina": 20,
+    "palavras_por_pagina": 16,
     "papel": "rgba(221,214,204,0.93)"
   },
   "efeitos": {
@@ -33,5 +33,9 @@
     "barra_progresso": false,
     "holofote": true
   },
-  "modelo_grade": "gemini-3.1-flash-image"
+  "modelo_grade": "gemini-3.1-flash-image",
+  "layout": {
+    "texto_area": 0.19,
+    "fundo": "#DDD6CC"
+  }
 }

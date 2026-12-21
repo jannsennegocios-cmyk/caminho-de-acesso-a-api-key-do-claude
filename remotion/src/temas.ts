@@ -21,4 +21,6 @@ export type Legenda = {
   papel?: string;   // modo frase: cor do papel atrás do texto (some em degradê)
 };
 export type Efeitos = {vinheta: boolean; filtro: string; barra_progresso: boolean; holofote?: boolean};
-export type Estilo = {nome: string; legenda: Legenda; efeitos: Efeitos};
+// layout.texto_area: fração da altura reservada só para o texto no alto (o desenho fica abaixo, sem ser coberto)
+export type Layout = {texto_area?: number; fundo?: string};
+export type Estilo = {nome: string; legenda: Legenda; efeitos: Efeitos; layout?: Layout};
