@@ -336,7 +336,7 @@ code("""
 """)
 h2("5.4 Os seus canais")
 p("A central produz para vários canais. Cada canal tem um arquivo em " + M("canais/") + " com assunto, público, formatos, "
-  "estilo e motor padrão, tom, gancho e cuidados. O primeiro já vem pronto: " + M("canais/biblia-explica.md") + " "
+  "estilo e motor padrão, tom, gancho e cuidados. O primeiro já vem pronto: " + M("canais/razoes-para-acreditar.md") + " "
   "(A Bíblia Explica). Para um canal novo, copie " + M("canais/_modelo.md") + " para " + M("canais/<nome>.md") + " e preencha, "
   "ou peça ao Claude \"crie o canal X sobre Y\". No pedido, diga o canal; sem isso, ele usa o padrão do " + M("CLAUDE.md") + ".")
 p("O " + M("CLAUDE.md") + " guarda as regras que valem para todos os canais e o Claude lê esse arquivo toda vez. A seção <b>Aprendizados</b> cresce com o tempo: quando você corrigir algo "
@@ -563,7 +563,7 @@ bul(["Importe " + M("imagens/") + " (001, 002... já em ordem), " + M("narracao.
 h1("17. Automação total: pipeline, n8n, Docker, GitHub e celular")
 h2("17.1 Pipeline sem pausas")
 code("""
-./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion biblia-explica
+./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion razoes-para-acreditar
 ./pipeline.sh "5 curiosidades sobre o Egito" realista 16:9 ffmpeg
 """)
 p("Para produzir vários de uma vez, crie " + M("temas.txt") + " (um por linha) e rode:")
@@ -661,7 +661,7 @@ tbl([["Termo", "Significado"],
 # ============================ ANEXO ============================
 h1("Anexo: código completo do projeto")
 p("O mesmo conteúdo do repositório no GitHub. Linhas longas continuam na linha seguinte, marcadas com ↪.")
-arquivos = (["CLAUDE.md", "canais/biblia-explica.md", "canais/_modelo.md", ".env.example", ".claude/settings.json", "pipeline.sh", "instalar.sh", "requirements.txt"]
+arquivos = (["CLAUDE.md", "canais/razoes-para-acreditar.md", "canais/_modelo.md", ".env.example", ".claude/settings.json", "pipeline.sh", "instalar.sh", "requirements.txt"]
             + [f".claude/skills/{s}/SKILL.md" for s in ("produzir-video", "roteiro", "ideias-video", "usar-minhas-imagens",
                                                          "dublar-video", "novo-estilo")]
             + ["estilos/biblico.json"]

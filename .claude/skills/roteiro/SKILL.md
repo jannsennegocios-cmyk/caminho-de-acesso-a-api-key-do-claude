@@ -33,7 +33,7 @@ gancho, chamada final, cuidados) e o estilo escolhido em `estilos/<estilo>.json`
 ## Formato
 ```json
 {
-  "canal": "biblia-explica",
+  "canal": "razoes-para-acreditar",
   "titulo": "até 60 caracteres, com curiosidade",
   "titulos_alternativos": ["...", "..."],
   "descricao": "2 parágrafos + hashtags (os capítulos com tempos entram só depois do alinhar.py, a partir de timeline.json)",

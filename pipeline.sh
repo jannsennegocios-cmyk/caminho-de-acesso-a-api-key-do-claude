@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Modo 100% automático (sem pausas): do tema ao vídeo pronto para revisão.
 # Uso: ./pipeline.sh "tema" [estilo] [16:9|9:16] [ffmpeg|remotion] [canal]
-# Ex.:  ./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion biblia-explica
+# Ex.:  ./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion razoes-para-acreditar
 # Não publica: a publicação continua manual (ou pelo fluxo de aprovação do n8n).
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
-TEMA="$1"; CANAL="${5:-biblia-explica}"
+TEMA="$1"; CANAL="${5:-razoes-para-acreditar}"
 [ -f "canais/$CANAL.md" ] || { echo "Canal não encontrado: canais/$CANAL.md"; exit 1; }
 # Sem estilo/motor no comando, usa o padrão do arquivo do canal.
 PADRAO_ESTILO=$(grep -o 'Estilo padrão:\*\* `[^`]*`' "canais/$CANAL.md" | grep -o '`[^`]*`' | tr -d '`' || true)

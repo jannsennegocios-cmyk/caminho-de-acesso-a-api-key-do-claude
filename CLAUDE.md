@@ -6,7 +6,7 @@ dublar-video, novo-estilo, usar-minhas-imagens). Os scripts ficam em `scripts/` 
 ## Canais
 A central produz para vários canais. Cada canal tem um arquivo em `canais/` com assunto, público, formatos,
 estilo, tom e cuidados. Antes de pesquisar ou escrever, leia o arquivo do canal do vídeo.
-- Canal padrão: `biblia-explica` (A Bíblia Explica).
+- Canal padrão: `razoes-para-acreditar` (Razões para Acreditar, antigo A Bíblia Explica).
 - Se o pedido não disser o canal e houver mais de um em `canais/`, pergunte qual.
 - Grave o canal no campo `canal` do `roteiro.json`.
 - Canal novo: copie `canais/_modelo.md` para `canais/<identificador>.md` e preencha com o usuário.

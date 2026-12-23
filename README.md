@@ -115,7 +115,7 @@ Na primeira publicação, o navegador pede permissão. Se aparecer o aviso de ap
 ### Passo 6: os seus canais
 
 - A central produz para vários canais. Cada um tem um arquivo em `canais/` com assunto, público, formatos,
-  estilo, tom e cuidados. O primeiro já vem pronto: `canais/biblia-explica.md` (A Bíblia Explica).
+  estilo, tom e cuidados. O primeiro já vem pronto: `canais/razoes-para-acreditar.md` (Razões para Acreditar).
 - Canal novo: copie `canais/_modelo.md` para `canais/<nome>.md` e preencha, ou peça ao Claude
   "crie o canal X sobre Y". Diga o canal no pedido, por exemplo `/produzir-video Davi e Golias short curiosidades-do-mundo`.
 - Baixe músicas da **Biblioteca de áudio** do YouTube Studio para `musicas/`, com nomes que digam o clima
@@ -162,7 +162,7 @@ git stash && git pull && git stash pop
 
 ## Modo automático (sem pausas)
 ```bash
-./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion biblia-explica
+./pipeline.sh "A arca de Noé" biblico-amigavel 9:16 remotion razoes-para-acreditar
 ```
 Para agendar ou pedir por e-mail: `n8n/LEIAME.md`. Para rodar na nuvem: `.github/workflows/video.yml`.
 
