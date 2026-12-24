@@ -12,6 +12,8 @@ termo = sys.argv[1]
 opc = lambda k, p: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else p
 dias, maximo, regiao = int(opc("--dias", 30)), int(opc("--max", 25)), opc("--regiao", "BR")
 CHAVE = env("YOUTUBE_API_KEY")
+if CHAVE == "injetada-pela-rede":
+    CHAVE = None   # na nuvem a rede põe a chave real no cabeçalho; um "key" falso no endereço faria o Google recusar
 API = "https://www.googleapis.com/youtube/v3"
 desde = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
